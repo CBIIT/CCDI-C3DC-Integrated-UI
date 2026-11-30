@@ -5,7 +5,7 @@ import ReactHtmlParser from "html-react-parser";
 // import { releaseNotesList } from '../../bento/newsData';
 import ArrowDownIcon from '../../assets/about/Arrow_Down_Black_Icon.svg';
 import arrowDownGreenIcon from '../../assets/about/arrowDownGreen.svg';
-import UploadIcon from '../../assets/about/Upload-Icon.svg';
+import PDFIcon from '../../assets/icons/PDF_Icon.svg'; 
 import ClinicalTrialsIcon from '../../assets/about/Release_Clinical_Icon.svg';
 import GenomicsIcon from '../../assets/about/Release_Genomics_Icon.svg';
 import ImagingIcon from '../../assets/about/Release_Imaging_Icon.svg';
@@ -485,11 +485,12 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
         let SubList = [];
         let prevYear = 0;
         for (let i = 0; i < releaseNotesList.length; i += 1) {
-          const currYear = releaseNotesList[i].date.split(", ")[1];
+          const dateStr = releaseNotesList[i].date.trim();
+          const currYear = (dateStr.match(/\d{4}/) || [])[0];
+          const fullMonth = dateStr.split(" ")[0];
+          const restDate = dateStr.split(fullMonth)[1];
+          const newDate = fullMonth.substring(0, 3) + restDate;
           const yearObj = {};
-          const fullMonth = releaseNotesList[i].date.split(" ")[0];
-          const restDate = releaseNotesList[i].date.split(fullMonth)[1];
-          const newDate = fullMonth.substring(0,3) + restDate;
           // const newDateFormat = formatDate(date);
           if (prevYear !== currYear) {
             if (SubObj) {
@@ -687,7 +688,7 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
                               <SiteUpdateExport>
                                   <div className="spanText" onClick={handleViewPDF}>
                                       <div className='downloadPDFText'>VIEW PDF</div>
-                                      <div className='downloadPDFImg'><img src={UploadIcon} alt="view pdf icon" /></div>
+                                      <div className='downloadPDFImg'><img src={PDFIcon} alt="view pdf icon" /></div>
                                   </div>
                               </SiteUpdateExport>
                           </div>
