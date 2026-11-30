@@ -5179,7 +5179,7 @@ export const exploreFilesTabs = [
         display: true,
         tooltipText: 'sort',
         cellType: cellTypes.CUSTOM_ELEM,
-        cellStyle: cellStyles.TRANSFORM,
+        cellStyle: cellStyles.MODAL,
         dataFormatter: formatAgeValue,
         role: cellTypes.DISPLAY,
       },
