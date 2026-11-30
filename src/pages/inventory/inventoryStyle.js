@@ -11,10 +11,15 @@ export default () => ({
     textTransform: 'none',
     color: '#3d4241',
     marginLeft: '0px',
-    border: '1px solid #ffffff',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #063134',
     '&:hover': {
       backgroundColor: '#ffffff',
       color: '#337478',
+    },
+    '&.Mui-disabled': {
+      backgroundColor: '#FFFFFF',
+      border: '1px solid #063134',
     },
   },
   divider: {
@@ -54,12 +59,12 @@ export default () => ({
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    backgroundColor: '#337478',
+    backgroundColor: '#DBF0F3',
     padding: '8px 12.5px',
   },
   resetText: {
     marginTop: '0px',
-    color: '#ffffff',
+    color: '#415153',
     fontFamily: 'Nunito',
     fontWeight: 600,
     fontSize: 14,
@@ -67,7 +72,7 @@ export default () => ({
   },
   resetTextDisabled: {
     marginTop: '0px',
-    color: '#ffffff',
+    color: '#415153',
     fontFamily: 'Nunito',
     fontWeight: 600,
     fontSize: 14,
@@ -91,7 +96,7 @@ export default () => ({
     borderLeft: 'thin solid #8A7F7C',
   },
   activeFiltersCount: {
-    color: '#ffffff',
+    color: '#415153',
     textAlign: 'center',
     display: 'flex',
     justifyContent: 'space-between',
@@ -100,7 +105,7 @@ export default () => ({
     boxSizing: 'border-box',
     padding: '0 16px 0 4px',
     margin: '0 12.5px 5px',
-    borderTop: '#ADADAD 0.5px solid',
+    borderTop: '#000000 0.5px solid',
     '& span': {
       display: 'inline-flex',
       alignItems: 'center',
@@ -109,19 +114,23 @@ export default () => ({
       height: '19px',
       boxSizing: 'border-box',
       flexShrink: 0,
-      color: '#ffffff',
+      color: '#415153',
       fontSize: '11px',
-      border: '0.5px solid #ffffff',
+      border: '0.5px solid #415153',
       padding: '0 4px',
     }
   },
   activeFilterLegend: {
-    color: '#9CE1E5',
-    margin: '0 16px',
-    padding: '16px 0',
+    backgroundColor: '#DBF0F3',
+    color: '#312E2E',
+    // margin: '0 16px',
+    padding: '16px',
     fontStyle: 'italic',
+    fontFamily: 'Open Sans',
+    fontWeight: 400,
+    fontSize: 14,
     '& svg': {
-      marginRight: '8px',
+      marginLeft: '8px',
     }
   },
   sideBarCover: {
@@ -142,11 +151,16 @@ export default () => ({
   sideBarMenuSider: {
     width: '262px',
   },
+  sidebarActions: {
+    backgroundColor: '#DBF0F3',
+    display: 'flow-root',
+    borderBottom: '1px solid #000000',
+  },
   siderContent: {
     listStyle: 'none',
     padding: '0px',
     margin: '0px',
-    backgroundColor: '#f4f4f4',
+    backgroundColor: '#FFFFFF',
     '& li': {
       height: '50px',
       lineHeight: '50px',

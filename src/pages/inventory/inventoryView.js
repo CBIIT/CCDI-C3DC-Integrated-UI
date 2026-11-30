@@ -30,6 +30,7 @@ import vectorIcon from '../../assets/icons/Vector_icon.svg';
 import closeIcon from '../../assets/icons/Window_Close_Icon.svg';
 import UserNotesButton from './sideBar/UserNotesButton.js';
 import SwitchNav from './switchNav/switchNav.js';
+import clearFiltersIcon from '../../assets/icons/Clear_Icon_Teal.svg';
 
 const ULSection = styled.ul`
   li {
@@ -205,7 +206,6 @@ const Inventory = ({
     * 2. disable - true/ false
   */
   const CustomClearAllFiltersBtn = ({ onClearAllFilters, disable }) => {
-    const [isHover, setIsHover] = useState(false);
     const query = new URLSearchParams(location.search);
     const navigate = useNavigate();
     return (
@@ -244,12 +244,9 @@ const Inventory = ({
             });
           }}
           className={classes.customButton}
-          onMouseEnter={() => setIsHover(true)}
-          onMouseLeave={() => setIsHover(false)}
-          style={disable ? { border: '1px solid #ffffff' } : {}}
         >
           <img
-            src={disable ? resetIcon.src : (isHover ? resetIcon.srcActiveHover : resetIcon.srcActive)}
+            src={clearFiltersIcon}
             height={resetIcon.size}
             width={resetIcon.size}
             alt={resetIcon.alt}
@@ -293,15 +290,17 @@ const Inventory = ({
             </label>
             <div className={classes.sideBarMenuSider}>
               <SwitchNav />
-              <ExploreUserGuide />
-              <UserNotesButton />
-              <ClearAllFiltersBtn
-                Component={CustomClearAllFiltersBtn}
-                activeFilters={activeFilters}
-              />
-              <div className={classes.activeFiltersCount}>
-                Total Filters Selected:
-                <span>{activeFiltersCount}</span>
+              <div className={classes.sidebarActions}>
+                <ExploreUserGuide />
+                <UserNotesButton />
+                <ClearAllFiltersBtn
+                  Component={CustomClearAllFiltersBtn}
+                  activeFilters={activeFilters}
+                />
+                <div className={classes.activeFiltersCount}>
+                  Total Filters Selected:
+                  <span>{activeFiltersCount}</span>
+                </div>
               </div>
               <ULSection className={classes.siderContent}>
                 {sectionList.map((category, idx) => {
@@ -351,6 +350,7 @@ const Inventory = ({
                 })}
               </ULSection>
               <div className={classes.activeFilterLegend}>
+                <span>Facet(s) selected denoted with</span>
                 <svg
                   width="9"
                   height="9"
@@ -358,9 +358,8 @@ const Inventory = ({
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <circle cx="4.5" cy="4.5" r="4.5" fill="#9CE1E5" />
+                  <circle cx="4.5" cy="4.5" r="4.5" fill="#616161" />
                 </svg>
-                <span>denotes facet(s) selected</span>
               </div>
             </div>
           </div>
