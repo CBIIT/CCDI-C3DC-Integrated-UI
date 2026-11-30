@@ -77,6 +77,24 @@ describe('Explore table Column', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('should show the first five formatted ages and a view all link', () => {
+    const ages = [10, 20, 30, -999, 50, 60];
+    render(
+      <CustomCellView
+        dataField="participant_age_at_collection"
+        cellStyle="MODAL"
+        header="Age at Collection"
+        participant_age_at_collection={ages}
+        dataFormatter={(value) => (value === -999 || value === '-999' ? 'Not Reported' : String(value))}
+      />,
+    );
+    expect(screen.getByText('10')).toBeInTheDocument();
+    expect(screen.getByText('Not Reported')).toBeInTheDocument();
+    expect(screen.queryByText('60')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(/view all/i));
+    expect(screen.getByText('60')).toBeInTheDocument();
+  });
+
   it('should render array and scalar modal ids, external links, and study download', () => {
     const { unmount } = render(
       <CustomCellView dataField="ages" cellStyle="MODAL" ages={[1, 2, null]} />,
