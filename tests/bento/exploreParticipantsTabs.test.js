@@ -127,20 +127,72 @@ describe('consolidated participant table', () => {
     expect(diagnosis.dataFormatter(['Ewing sarcoma', 'Sarcoma, NOS'])).toBe('Ewing sarcoma; Sarcoma, NOS');
     expect(site.dataFormatter([['leg', 'limb bone'], 'arm'])).toBe('leg, limb bone; arm');
     expect(phase.dataFormatter(['Initial Diagnosis', 'Unknown'])).toBe('Initial Diagnosis; Unknown');
+    expect(age.dataFormatter('4201; -999; 6317')).toBe('4201; Not Reported; 6317');
     expect(age.dataFormatter(['4201', '-999', '6317'])).toBe('4201; Not Reported; 6317');
     [diagnosis, age, site, phase].forEach((column) => {
       expect(column.valueDelimiter).toBe('; ');
     });
   });
 
+  it('renders joined _str values without splitting commas inside an item', () => {
+    const joinedStringFields = [
+      'race',
+      'diagnosis',
+      'diagnosis_anatomic_site',
+      'disease_phase',
+      'diagnosis_classification_system',
+      'diagnosis_basis',
+      'diagnosis_comment',
+      'tumor_classification',
+      'toronto_childhood_cancer_staging',
+      'tumor_grade',
+      'tumor_stage_clinical_t',
+      'tumor_stage_clinical_n',
+      'tumor_stage_clinical_m',
+      'treatment_type',
+      'chemotherapy_agent',
+      'radiation_therapy_type',
+      'surgery_type',
+      'other_treatment_type',
+      'response',
+    ];
+    const ageFields = [
+      'age_at_diagnosis',
+      'age_at_treatment_start',
+      'age_at_treatment_end',
+    ];
+
+    joinedStringFields.forEach((dataField) => {
+      const column = dataColumns.find((item) => item.dataField === dataField);
+      expect(column.dataFormatter).toEqual(expect.any(Function));
+      expect(column.dataFormatter('a, b; c')).toBe('a, b; c');
+    });
+
+    ageFields.forEach((dataField) => {
+      const column = dataColumns.find((item) => item.dataField === dataField);
+      expect(column.dataFormatter('10; -999; 20')).toBe('10; Not Reported; 20');
+    });
+
+    const responseAge = dataColumns.find((column) => column.dataField === 'age_at_response');
+    expect(responseAge.dataFormatter('30; -999')).toBe('30<br>Not Reported');
+
+    ['diagnosis_category', 'tumor_spatial_extent', 'beam_radiation_type', 'consent_group_id']
+      .forEach((dataField) => {
+        const column = dataColumns.find((item) => item.dataField === dataField);
+        expect(column.dataField).toBe(dataField);
+      });
+  });
+
   it('joins treatment records with semicolons and keeps ages aligned', () => {
     const type = dataColumns.find((column) => column.dataField === 'treatment_type');
     const start = dataColumns.find((column) => column.dataField === 'age_at_treatment_start');
     const end = dataColumns.find((column) => column.dataField === 'age_at_treatment_end');
+    const responseAge = dataColumns.find((column) => column.dataField === 'age_at_response');
 
-    expect(type.dataFormatter(['Surgery', 'Chemotherapy', 'Radiation'])).toBe('Surgery; Chemotherapy; Radiation');
-    expect(start.dataFormatter(['10', '-999', 'Not Reported'])).toBe('10; Not Reported; Not Reported');
-    expect(end.dataFormatter(['20', '30', '-999'])).toBe('20; 30; Not Reported');
+    expect(type.dataFormatter('Surgery; Chemotherapy; Radiation')).toBe('Surgery; Chemotherapy; Radiation');
+    expect(start.dataFormatter('10; -999; Not Reported')).toBe('10; Not Reported; Not Reported');
+    expect(end.dataFormatter('20; 30; -999')).toBe('20; 30; Not Reported');
+    expect(responseAge.dataFormatter('30; -999')).toBe('30<br>Not Reported');
     [type, start, end].forEach((column) => {
       expect(column.valueDelimiter).toBe('; ');
     });
