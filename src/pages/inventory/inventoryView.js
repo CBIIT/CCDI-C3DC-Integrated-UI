@@ -57,10 +57,9 @@ const ULSection = styled.ul`
 const SideBarContentPanel = styled.div`
   width: ${(props) => (props.selected === -1 ? '262px' : '270px')};
   margin-left: ${(props) => (props.selected === -1 ? '-262px' : '0px')};
-  padding: 16px 0 0 0;
-  background-color: transparent;
+  padding: 0;
   transition: all .5s;
-  background-color: #DDEDEE;
+  background-color: #F1F1F1;
 `;
 
 const RightContentPanel = styled.div`
@@ -364,7 +363,7 @@ const Inventory = ({
           </div>
           {
             <SideBarContentPanel selected={selectedSection}>
-              <div className={classes.contentPanelHeader}>
+              <div className={classes.contentPanelHeader} style={{ display: selectedSection === -1 ? 'none' : 'flex' }}>
                 <a
                   href="/#"
                   onClick={(event) => handleCloseContentPanelClick(event)}

@@ -214,9 +214,12 @@ export default () => ({
     display: 'flex',
     justifyContent: 'flex-end',
     fontSize: '14px',
-    height: '22px',
+    backgroundColor: '#FFFFFF',
+    height: '25px',
+    padding: '10px 10px 0',
+    boxSizing: 'border-box',
     cursor: 'pointer',
-    marginRight: '10px',
+    marginRight: 0,
     '& a': {
       width: '16px',
       '& svg': {
@@ -226,7 +229,7 @@ export default () => ({
     }
   },
   contentPanelBody: {
-    marginTop: '20px',
+    marginTop: 0,
     backgroundColor: '#ffffff',
   },
   rightContent: {
