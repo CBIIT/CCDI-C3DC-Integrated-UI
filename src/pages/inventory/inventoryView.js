@@ -73,15 +73,14 @@ const RightContentPanel = styled.div`
 
 const getDividerColor = (index) => {
   const colors = [
-    '#4D889E', // divider0
-    '#974599', // divider1
-    '#4150A4', // divider2
-    '#E9B34A', // divider3
-    '#CD5C4E', // divider4
-    '#1F6BBF', // divider5
-    '#60C4A1', // divider6
-    '#357288', // divider7
-    '#974599', // divider8
+    '#3288A6', // divider0: Diagnosis
+    '#C78800', // divider1: Genetic Analysis
+    '#39A28A', // divider2: Demographics
+    '#9852DC', // divider3: Survival
+    '#006B57', // divider4: Treatment
+    '#862405', // divider5: Treatment Response
+    '#3288A6', // divider6: Samples
+    '#C78800', // divider7: Study
   ];
   return colors[index % colors.length]; // Use modulo to cycle through colors if needed
 };

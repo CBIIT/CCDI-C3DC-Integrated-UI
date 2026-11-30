@@ -26,30 +26,29 @@ export default () => ({
     marginLeft: '0px',
     marginRight: '0px',
     height: '8px',
-    // backgroundColor: '#4D889E',
     '&.divider0': {
-      backgroundColor: '#4D889E',
+      backgroundColor: '#3288A6',
     },
     '&.divider1': {
-      backgroundColor: '#974599',
+      backgroundColor: '#C78800',
     },
     '&.divider2': {
-      backgroundColor: '#4150A4',
+      backgroundColor: '#39A28A',
     },
     '&.divider3': {
-      backgroundColor: '#E9B34A',
+      backgroundColor: '#9852DC',
     },
     '&.divider4': {
-      backgroundColor: '#CD5C4E',
+      backgroundColor: '#006B57',
     },
     '&.divider5': {
-      backgroundColor: '#1F6BBF',
+      backgroundColor: '#862405',
     },
     '&.divider6': {
-      backgroundColor: '#60C4A1',
+      backgroundColor: '#3288A6',
     },
     '&.divider7': {
-      backgroundColor: '#357288',
+      backgroundColor: '#C78800',
     },
     '&.divider8': {
       backgroundColor: '#974599',
