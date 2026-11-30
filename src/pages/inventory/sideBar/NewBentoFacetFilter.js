@@ -6,7 +6,7 @@
 /* eslint-disable vars-on-top */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable arrow-body-style */
-import React, { useState, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -145,18 +145,17 @@ const NewBentoFacetFilter = ({
     return { SearchBox, UploadModal };
   }, [basePath, queryParams]);
 
-  /** Note:
-  * Generate Custom facet Section Component
-  * 1. Config local search input for Case
-  * 2. Facet Section Name
-  */
-  const CustomFacetSection = ({ section, expanded }) => {
+  /**
+   * Keep this component identity stable. A new function on every render remounts
+   * SearchView, which drops the upload modal's open state when Clear updates Redux.
+   */
+  const CustomFacetSection = useCallback(({ section, expanded }) => {
     const { name } = section;
     const { hasSearch = false } = facetSectionVariables[name];
 
-    let searchConfig = {
+    const searchConfig = {
       title: 'Participants',
-    }
+    };
 
     return (
       <>
@@ -172,7 +171,7 @@ const NewBentoFacetFilter = ({
         )}
       </>
     );
-  };
+  }, [classes, facetSectionVariables, queryParams, SearchBox, UploadModal]);
 
   /**
   * Generate Custom facet View Component
