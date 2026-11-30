@@ -14,6 +14,9 @@ const formatAgeValue = (dt) => {
     }
     return dt.map((value) => formatAgeValue(value)).join('<br>');
   }
+  if (typeof dt === 'string' && dt.includes(';')) {
+    return dt.split(';').map((value) => formatAgeValue(value.trim())).join('<br>');
+  }
   if (dt === -999 || dt === '-999' || dt == null || dt === '') {
     return 'Not Reported';
   }
@@ -30,12 +33,17 @@ const formatRaceValue = (dt) => {
   if (dt == null || dt === '') {
     return '';
   }
-  return String(dt)
-    .replace(/^\[|\]$/g, '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .join('; ');
+  const text = String(dt).trim();
+  // Legacy bracketed lists. Joined race_str values are already delimited with "; ".
+  if (text.startsWith('[') && text.endsWith(']')) {
+    return text
+      .slice(1, -1)
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join('; ');
+  }
+  return text;
 };
 
 // One entry per diagnosis record. Sites inside a single diagnosis stay comma-separated.
@@ -77,6 +85,9 @@ const formatDiagnosisAge = (value) => {
       return 'Not Reported';
     }
     return value.map(one).join('; ');
+  }
+  if (typeof value === 'string' && value.includes(';')) {
+    return value.split(';').map((item) => one(item.trim())).join('; ');
   }
   return one(value);
 };
@@ -3935,6 +3946,7 @@ const allExploreParticipantsTabs = [
         hideable: true,
         tooltipText: 'sort',
         role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
       },
       {
         dataField: 'age_at_response',
