@@ -7,7 +7,7 @@ import {
   EXPLORE_PARTICIPANTS_PATH,
 } from '../../../utils/exploreNavUtils.js';
 import ToolTip from '@bento-core/tool-tip';
-import helpIcon from '../../../assets/icons/Question_icon_2_white.svg';
+import helpIcon from '../../../assets/icons/Question_icon_2.svg';
 
 const KNOB_TRAVEL_PX = 24;
 const TRACK_W = 64;
@@ -24,6 +24,7 @@ const Root = styled.div`
   box-sizing: border-box;
   margin: 0;
   padding: 0 6px;
+  background: #ffffff;
 `;
 
 const LabelTextButton = styled.button`
@@ -58,7 +59,7 @@ const LabelText = styled.span`
   text-transform: uppercase;
   letter-spacing: 0;
   cursor: pointer;
-  color: ${(p) => (p.$active ? '#ffffff' : '#dddddd')};
+  color: #000000;
   transition: color 0.2s ease;
 `;
 
@@ -84,10 +85,6 @@ const HelpIconImg = styled.img`
   width: 10px;
   height: 10px;
   display: block;
-  color: #ffffff;
-  &:hover {
-    color: #9ca3af;
-  }
 `;
 
 const Track = styled.div`
@@ -96,7 +93,7 @@ const Track = styled.div`
   width: ${TRACK_W}px;
   height: ${TRACK_H}px;
   padding: 0;
-  border: 1px solid #d1d5db;
+  border: 1px solid #A5A5A5;
   border-radius: 999px;
   background: #ffffff;
   box-sizing: border-box;

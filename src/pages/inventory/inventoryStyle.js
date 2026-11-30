@@ -137,7 +137,7 @@ export default () => ({
     overflow: 'auto',
     zIndex: '99',
     position: 'relative',
-    backgroundColor: '#337478',
+    backgroundColor: '#FFFFFF',
   },
   sideBarMenuSider: {
     width: '262px',
