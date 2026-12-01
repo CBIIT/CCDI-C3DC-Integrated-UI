@@ -131,7 +131,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#4D889E',
+        color: '#3288A6',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -191,7 +191,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#4D889E',
+        background: '#3288A6',
       },
       invalidThumb: {
         height: 13,
@@ -203,7 +203,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#4D889E',
+        background: '#3288A6',
         '&~&': {
           background: '#142D64',
         },
@@ -237,14 +237,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#3A6677',
+        color: '#3288A6',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#4D889E40',
+        background: '#3288A640',
         marginTop: '10px',
       },
       invalidSliderText: {
@@ -452,7 +452,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#E9B34A',
+        color: '#9852DC',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -512,7 +512,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#E9B34A',
+        background: '#9852DC',
       },
       invalidThumb: {
         height: 13,
@@ -524,7 +524,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#E9B34A',
+        background: '#9852DC',
         '&~&': {
           background: '#142D64',
         },
@@ -558,14 +558,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#897E67',
+        color: '#9852DC',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#D9C5A040',
+        background: '#9852DC40',
         marginTop: '10px',
       },
       invalidSliderText: {
@@ -646,7 +646,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#CD5C4E',
+        color: '#006B57',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -706,7 +706,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#CD5C4E',
+        background: '#006B57',
       },
       invalidThumb: {
         height: 13,
@@ -718,7 +718,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#CD5C4E',
+        background: '#006B57',
         '&~&': {
           background: '#142D64',
         },
@@ -752,14 +752,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#9A453B',
+        color: '#006B57',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#CD5C4E40',
+        background: '#006B5740',
         marginTop: '10px',
       },
       invalidSliderText: {
@@ -807,7 +807,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#CD5C4E',
+        color: '#006B57',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -867,7 +867,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#CD5C4E',
+        background: '#006B57',
       },
       invalidThumb: {
         height: 13,
@@ -879,7 +879,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#CD5C4E',
+        background: '#006B57',
         '&~&': {
           background: '#142D64',
         },
@@ -913,14 +913,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#897E67',
+        color: '#006B57',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#D9C5A040',
+        background: '#006B5740',
         marginTop: '10px',
       },
       invalidSliderText: {
@@ -979,7 +979,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#1F6BBF',
+        color: '#862405',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -1039,7 +1039,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#1F6BBF',
+        background: '#862405',
       },
       invalidThumb: {
         height: 13,
@@ -1051,7 +1051,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#1F6BBF',
+        background: '#862405',
         '&~&': {
           background: '#142D64',
         },
@@ -1085,14 +1085,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#17508F',
+        color: '#862405',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#1F6BBF40',
+        background: '#86240540',
         marginTop: '10px',
       },
       invalidSliderText: {
@@ -1152,7 +1152,7 @@ export const facetsParticipantsConfig = [
     quantifier: 'Days',
     style: {
       colorPrimary: {
-        color: '#60C4A1',
+        color: '#3288A6',
       },
       sliderRoot: {
         marginTop: '1px',
@@ -1212,7 +1212,7 @@ export const facetsParticipantsConfig = [
         width: 13,
         marginLeft: -6.5,
         marginTop: -4,
-        background: '#60C4A1',
+        background: '#3288A6',
       },
       invalidThumb: {
         height: 13,
@@ -1224,7 +1224,7 @@ export const facetsParticipantsConfig = [
       track: {
         borderRadius: 4,
         height: 5,
-        background: '#60C4A1',
+        background: '#3288A6',
         '&~&': {
           background: '#142D64',
         },
@@ -1258,14 +1258,14 @@ export const facetsParticipantsConfig = [
         marginBottom: '15px',
       },
       sliderText: {
-        color: '#1F6B52',
+        color: '#3288A6',
         lineHeight: '120%',
         fontFamily: 'Nunito',
         fontSize: '14px',
         padding: '5px 15px 5px 0px',
         width: '100%',
         textAlign: 'right',
-        background: '#60C4A140',
+        background: '#3288A640',
         marginTop: '10px',
       },
       invalidSliderText: {

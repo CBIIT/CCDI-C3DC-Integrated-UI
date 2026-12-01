@@ -204,7 +204,7 @@ export default () => ({
     height: 32,
     width: '100%',
     justifyContent: 'space-between',
-    backgroundColor: '#4150A4',
+    backgroundColor: '#39A28A',
     color: '#fff',
     borderRadius: 10,
     fontFamily: 'Lato',
@@ -213,7 +213,7 @@ export default () => ({
     paddingLeft: 16,
     paddingRight: 12,
     '&:hover': {
-      backgroundColor: '#4150A4',
+      backgroundColor: '#39A28A',
     },
   },
   iconSpan: {
