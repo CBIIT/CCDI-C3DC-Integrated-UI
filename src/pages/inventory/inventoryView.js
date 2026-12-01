@@ -58,6 +58,7 @@ const SideBarContentPanel = styled.div`
   width: ${(props) => (props.selected === -1 ? '262px' : '270px')};
   margin-left: ${(props) => (props.selected === -1 ? '-262px' : '0px')};
   padding: 0;
+  border-left: thin solid #8A7F7C;
   transition: all .5s;
   background-color: #F1F1F1;
 `;

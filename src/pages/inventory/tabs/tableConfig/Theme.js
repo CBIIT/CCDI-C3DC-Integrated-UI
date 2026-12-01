@@ -39,6 +39,16 @@ export const tblHeader = {
 };
 
 const tblBody = {
+  MuiTableRow: {
+    root: {
+      '&:nth-child(even)': {
+        background: '#FFFFFF', // Rows 2, 4, 6…
+      },
+      '&:nth-child(odd)': {
+        background: '#F4F5F5', // Rows 1, 3, 5…
+      },
+    },
+  },
   MuiTableCell: {
     root: {
       minHeight: '45px',
@@ -175,13 +185,20 @@ export const extendedView = {
         marginLeft: 'auto',
       },
       caption: {
-        textTransform: 'none',
         fontFamily: 'Open Sans',
-        fontSize: '14px',
+        fontWeight: 400,
+        fontStyle: 'normal',
+        fontSize: '12px',
+        lineHeight: '14px',
+        textTransform: 'uppercase',
       },
       select: {
         fontFamily: 'Open Sans',
-        fontSize: '14px',
+        fontWeight: 400,
+        fontStyle: 'normal',
+        fontSize: '12px',
+        lineHeight: '14px',
+        textTransform: 'uppercase',
       },
       toolbar: {
         minHeight: '40px',
@@ -263,13 +280,20 @@ export const tblPgn = {
       minHeight: '40px',
     },
     caption: {
-      textTransform: 'none',
       fontFamily: 'Open Sans',
-      fontSize: '14px',
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontSize: '12px',
+      lineHeight: '14px',
+      textTransform: 'uppercase',
     },
     select: {
       fontFamily: 'Open Sans',
-      fontSize: '14px',
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontSize: '12px',
+      lineHeight: '14px',
+      textTransform: 'uppercase',
     },
   },
   MuiSelect: {
@@ -324,6 +348,41 @@ export const tblContainer = {
       transform: 'rotateX(180deg)',
       boxShadow: 'none',
       borderRadius: '0',
+      
+      /* Add top scroll container */
+      '&::-webkit-scrollbar': {
+        height: '6px',
+      },
+      '&::-webkit-scrollbar-track': {
+        backgroundColor: '#F4EEE5',
+      },
+      '&::-webkit-scrollbar-thumb': {
+        backgroundColor: '#96CFED',
+        borderRadius: 0,
+      },
+      '&::-webkit-scrollbar-thumb:hover': {
+        backgroundColor: '#96CFED',
+      },
+      '&::-webkit-scrollbar-button': {
+        display: 'none',
+        width: 0,
+      },
+
+      /* Add bottom scroll container */
+      '& + #addScrollContainer': {
+        maxHeight: '6px',
+      
+        '&::-webkit-scrollbar': {
+          height: '6px',
+        },
+        '&::-webkit-scrollbar-track': {
+          backgroundColor: '#F4EEE5',
+        },
+        '&::-webkit-scrollbar-thumb': {
+          backgroundColor: '#96CFED',
+          borderRadius: 0,
+        },
+      },
     }
   },
   MuiTable: {
