@@ -133,43 +133,43 @@ export default () => ({
     marginRight: '0px',
   },
   activeFacetDiagnosis: {
-    color: '#357288',
+    color: '#3288A6',
     fontWeight: 600,
   },
   activeFacetGeneticanalysis: {
-    color: '#8C3F8D',
+    color: '#C78800',
     fontWeight: 600,
   },
   activeFacetDemographics: {
-    color: '#4555AB',
+    color: '#39A28A',
     fontWeight: 600,
   },
   activeFacetSurvival: {
-    color: '#E9B34A',
+    color: '#9852DC',
     fontWeight: 600,
   },
   activeFacetTreatment: {
-    color: '#C04F42',
+    color: '#006B57',
     fontWeight: 600,
   },
   activeFacetTreatmentresponse: {
-    color: '#1F6BBF',
+    color: '#862405',
     fontWeight: 600,
   },
   activeFacetSamples: {
-    color: '#2A9A78',
+    color: '#3288A6',
     fontWeight: 600,
   },
   activeFacetStudy: {
-    color: '#357288',
+    color: '#C78800',
     fontWeight: 600,
   },
   activeFacetDatacategory: {
-    color: '#60C4A1',
+    color: '#3288A6',
     fontWeight: 600,
   },
   activeFacetSequencinglibrary: {
-    color: '#8C3F8D',
+    color: '#C78800',
     fontWeight: 600,
   },
   searchContainer: {
