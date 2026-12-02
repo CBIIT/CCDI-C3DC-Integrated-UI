@@ -95,45 +95,55 @@ function releaseNotesBodyToHtml(markdown) {
 
   const lines = String(markdown).split('\n');
   const parts = [];
-  let listItems = null;
+  let listItems = [];
+  let listStack = [];
+
+  const renderList = (items) => `<ul>${items.map((item) => (
+    item.children.length
+      ? `<li class="releaseListGroup">${item.text}${renderList(item.children)}</li>`
+      : `<li>${item.text}</li>`
+  )).join('')}</ul>`;
 
   const flushList = () => {
-    if (listItems && listItems.length) {
-      parts.push(`<ul style="margin: 0 0 8pt 0">${listItems.join('')}</ul>`);
+    if (listItems.length) {
+      parts.push(renderList(listItems));
     }
-    listItems = null;
+    listItems = [];
+    listStack = [];
   };
 
   lines.forEach((rawLine) => {
     const trimmed = rawLine.trim();
     if (!trimmed) {
-      flushList();
       return;
     }
     if (trimmed.startsWith('|')) {
       // Skip residual table markup when mixed with freeform body
       return;
     }
-    if (trimmed.startsWith('### ')) {
-      flushList();
-      parts.push(
-        `<h1 style="font-weight: normal; margin: 30pt 0 0 0"><span style="color: #2f5496; font-size: 16pt">${formatInline(trimmed.slice(4))}</span></h1>`,
-      );
-    } else if (trimmed.startsWith('#### ')) {
-      flushList();
-      parts.push(
-        `<h2 style="font-weight: normal; margin: 2pt 0 0 0"><span style="color: #2f5496; font-size: 13pt">${formatInline(trimmed.slice(5))}</span></h2>`,
-      );
-    } else if (trimmed.startsWith('- ')) {
-      if (!listItems) {
-        listItems = [];
+    const listMatch = rawLine.match(/^(\s*)[-*]\s+(.+)$/);
+    if (listMatch) {
+      const indent = listMatch[1].replace(/\t/g, '  ').length;
+      const item = { text: formatInline(listMatch[2]), children: [] };
+      while (listStack.length && listStack[listStack.length - 1].indent >= indent) {
+        listStack.pop();
       }
-      listItems.push(`<li>${formatInline(trimmed.slice(2))}</li>`);
+      if (listStack.length) {
+        listStack[listStack.length - 1].item.children.push(item);
+      } else {
+        listItems.push(item);
+      }
+      listStack.push({ indent, item });
+      return;
+    }
+    flushList();
+    if (trimmed.startsWith('### ')) {
+      parts.push(`<h1>${formatInline(trimmed.slice(4))}</h1>`);
+    } else if (trimmed.startsWith('#### ')) {
+      parts.push(`<h2>${formatInline(trimmed.slice(5))}</h2>`);
     } else if (trimmed.startsWith('*') && trimmed.endsWith('*') && !trimmed.startsWith('**')) {
-      flushList();
       parts.push(`<p><i>${formatInline(trimmed.slice(1, -1))}</i></p>`);
     } else {
-      flushList();
       parts.push(`<p>${formatInline(trimmed)}</p>`);
     }
   });
@@ -220,12 +230,14 @@ function parseReleaseNoteBlock(block) {
   const tableLines = tableStart === -1 ? [] : lines.slice(tableStart);
   const meta = parseMarkdownTable(tableLines);
   const fullText = releaseNotesBodyToHtml(bodyMarkdown);
+  const releaseType = (meta.releasetype || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
   const item = {
     id: meta.id || '',
     title,
     date: datePart,
     version: meta.version || '',
+    releaseType: ['app & data', 'app only', 'data only'].includes(releaseType) ? releaseType : '',
     fullText,
     type,
     img,
