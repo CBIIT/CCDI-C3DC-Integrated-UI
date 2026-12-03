@@ -4,8 +4,9 @@ import { withStyles, Collapse, Tooltip, ClickAwayListener } from '@material-ui/c
 import ReactHtmlParser from "html-react-parser";
 // import { releaseNotesList } from '../../bento/newsData';
 import ArrowDownIcon from '../../assets/about/Arrow_Down_Black_Icon.svg';
-import arrowDownGreenIcon from '../../assets/about/arrowDownGreen.svg';
+import versionHistoryChevron from '../../assets/releaseNotes/versionHistoryChevron.svg';
 import PDFIcon from '../../assets/icons/PDF_Icon.svg'; 
+import PDFIconMobile from '../../assets/icons/PDF_Icon_mobile.svg';
 import ClinicalTrialsIcon from '../../assets/about/Release_Clinical_Icon.svg';
 import GenomicsIcon from '../../assets/about/Release_Genomics_Icon.svg';
 import ImagingIcon from '../../assets/about/Release_Imaging_Icon.svg';
@@ -69,15 +70,15 @@ const SiteUpdateResultContainer = styled.div`
     }
 
     @media (max-width: 767px) {
-      margin: 0 10px;
+      margin: 0 14px;
 
       .siteUpdateContext {
         display: block;
-        margin: 0;
+        margin: 0 6px;
       }
 
       .titleContainer {
-        margin-bottom: 22px;
+        margin-bottom: 37px;
       }
 
     }
@@ -96,23 +97,36 @@ const NavContainer = styled.div`
   border-top: 7.6px solid #1F939D;
 
   .navListContainer {
+    box-sizing: border-box;
     width: 262px;
     margin: 0;
     padding-left: 0;
   }
 
+  .releaseVersionHistory {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   .mobileBtn {
-    width: calc(100vw - 62px);
+    box-sizing: border-box;
+    width: 100%;
     color: #0A5E63;
-    height: 45px;
-    padding: 15.5px 10px;
-    list-style-type: none;
+    height: 41px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 2px;
+    background: #FFFFFF;
+    text-align: left;
     font-family: Poppins;
     font-size: 20px;
     font-style: normal;
     font-weight: 500;
-    line-height: 14px; /* 70% */
-    text-transform: capitalize;
+    line-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     display: none;
 
     :hover {
@@ -209,9 +223,27 @@ const NavContainer = styled.div`
     background: #ECF2FF;
   }
 
-  .dateListItem.isSelected .dateListReleaseType,
-  .dateListItem.isSelected .dateListItemText {
-    font-weight: 700;
+  .dateListItem.isSelected,
+  .dateListItem:hover {
+    background: #CCEDE7;
+    border-left: 2px solid #136071;
+  }
+
+  .dateListItem.isSelected[data-release-type='data only'],
+  .dateListItem[data-release-type='data only']:hover {
+    background: #DBE5FA;
+    border-left-color: #455299;
+  }
+
+  .dateListItem.isSelected[data-release-type='app only'],
+  .dateListItem[data-release-type='app only']:hover {
+    background: #C2E8FA;
+  }
+
+  .dateListItem.isSelected .dateListVersionNumber,
+  .dateListItem:hover .dateListVersionNumber {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .dateListItemContainer {
@@ -276,8 +308,10 @@ const NavContainer = styled.div`
 
   @media (max-width: 767px) {
     border-top: none;
-    position: absolute;
-    left: 22px;
+    position: relative;
+    height: 45px;
+    padding: 0;
+    margin: 0 0 27px;
     z-index: 999;
 
     .dateListItemContainer {
@@ -289,11 +323,14 @@ const NavContainer = styled.div`
     }
 
     .mobileBtn {
-      display: block;
+      display: flex;
     }
 
     .tabDropIcon {
-      float: right;
+      display: block;
+      width: 20px;
+      height: 10px;
+      flex-shrink: 0;
       transition: transform 0.2s ease;
     }
 
@@ -329,9 +366,6 @@ const SiteUpdateItem = styled.div`
   background: #FFFFFF;
   overflow: hidden;
 
-  @media (max-width: 767px) {
-    margin-top: 85px;
-  }
 `;
 
 const SiteUpdateCard = styled.div`
@@ -438,7 +472,8 @@ const SiteUpdateExport = styled.div`
 
       .spanText {
         width: 100%;
-        padding: 10px 15px;
+        padding: 0;
+        justify-content: center;
       }
 
       .downloadPDFText {
@@ -589,9 +624,6 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
           yearObj.releaseType = releaseNotesList[i].releaseType;
           yearObj.date = newDate;
           yearObj.index = i;
-          // #region agent log
-          fetch('http://127.0.0.1:7850/ingest/7113f069-b7a8-439a-bc17-2e478c6a527a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'b3212c'},body:JSON.stringify({sessionId:'b3212c',runId:'pre-pr',hypothesisId:'A',location:'releaseNotePageView.js:createNav',message:'nav item index assignment',data:{version:yearObj.version,year:currYear,loopIndex:i,storedIndex:yearObj.index,indexMatchesLoop:yearObj.index===i},timestamp:Date.now()})}).catch(()=>{});
-          // #endregion
           SubList.push(yearObj);
           if (i === releaseNotesList.length - 1) {
             SubObj.list = SubList;
@@ -613,9 +645,6 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
             window.addEventListener('resize', resizeHandler);
             resizeHandler();
             return () => {
-              // #region agent log
-              fetch('http://127.0.0.1:7850/ingest/7113f069-b7a8-439a-bc17-2e478c6a527a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'b3212c'},body:JSON.stringify({sessionId:'b3212c',runId:'pre-pr',hypothesisId:'D',location:'releaseNotePageView.js:resizeCleanup',message:'resize effect cleanup ran',data:{cleanupAddsListener:true},timestamp:Date.now()})}).catch(()=>{});
-              // #endregion
               window.addEventListener('resize', resizeHandler);
             };
         }, []);
@@ -665,9 +694,6 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
     };
 
     const onClickDropdownItem = (idx) => {
-      // #region agent log
-      fetch('http://127.0.0.1:7850/ingest/7113f069-b7a8-439a-bc17-2e478c6a527a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'b3212c'},body:JSON.stringify({sessionId:'b3212c',runId:'pre-pr',hypothesisId:'B',location:'releaseNotePageView.js:onClickDropdownItem',message:'version click resolved index',data:{clickedIndex:idx,resolvedVersion:releaseNotesList[idx]&&releaseNotesList[idx].version,resolvedTitle:releaseNotesList[idx]&&releaseNotesList[idx].title,listLength:releaseNotesList.length},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
       setSelectedIdx(idx);
       setDropdownOpen(false);
     }
@@ -704,23 +730,29 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
             <div className='siteUpdateContext'>
               <NavContainer>
                 <ClickAwayListener onClickAway={handleClose}>
-                  <ul className="navListContainer">
-                    <div
+                  <div className="navListContainer">
+                    <button
+                      type="button"
                       className="mobileBtn"
                       ref={anchorRef}
                       onClick={() => setDropdownOpen(!dropdownOpen)}
-                      style={dropdownOpen? {fontSize: '16px'} : null}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          setDropdownOpen(false);
+                          anchorRef.current.focus();
+                        }
+                      }}
+                      aria-expanded={dropdownOpen}
+                      aria-controls="release-version-history"
                     >
-                      {dropdownOpen ? "Select a release version" : "Version: " + releaseNotesList[selectedIdx].version}
-                      <img className={dropdownOpen ? 'tabDropIcon tabDropIconOpen' : 'tabDropIcon'} src={arrowDownGreenIcon} alt='arrow img' />
-                    </div>
+                      Version History
+                      <img className={dropdownOpen ? 'tabDropIcon tabDropIconOpen' : 'tabDropIcon'} src={versionHistoryChevron} alt="" aria-hidden="true" />
+                    </button>
                     <div className="navTitle">Release Note</div>
+                    <ul id="release-version-history" className="releaseVersionHistory" hidden={mobile && !dropdownOpen}>
                   {
                     siteUpdateNav.map((subObj, objidx) => {
                       const objkey = `obj_${objidx}`;
-                      if (mobile && !dropdownOpen) {
-                        return null;
-                      }
                       return (
                         <li key={objkey} className="dateSubListContainer">
                           <div
@@ -764,8 +796,9 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
                       );
                     })
                   }
-                    <div className='bottomLine' />
-                  </ul>
+                    <li className='bottomLine' aria-hidden="true" />
+                    </ul>
+                  </div>
                 </ClickAwayListener>
               </NavContainer>
               <SiteUpdateResultContext>
@@ -780,7 +813,12 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
                               <SiteUpdateExport>
                                   <div className="spanText" onClick={handleViewPDF}>
                                       <div className='downloadPDFText'>VIEW PDF</div>
-                                      <div className='downloadPDFImg'><img src={PDFIcon} alt="view pdf icon" /></div>
+                                      <div className='downloadPDFImg'>
+                                        <picture>
+                                          <source media="(max-width: 767px)" srcSet={PDFIconMobile} />
+                                          <img src={PDFIcon} alt="view pdf icon" />
+                                        </picture>
+                                      </div>
                                   </div>
                               </SiteUpdateExport>
                           </div>

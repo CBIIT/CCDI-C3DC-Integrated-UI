@@ -5,8 +5,6 @@
 
 import axios from 'axios';
 import env from '../../utils/env';
-// import C3DCReleaseNotesData from '../../assets/releaseNotes/C3DCReleaseNotesData.md';
-
 
 export const RELEASE_NOTES_MD_URL = `${env.REACT_APP_STATIC_CONTENT_URL}/releaseNotesData.md`;
 export const CCDI_DATA_UPDATES_MD_URL = env.REACT_APP_DATA_RELEASES_URL
@@ -322,22 +320,3 @@ export async function fetchReleaseNotesData() {
     ccdiDataUpdatesList: mergeReleaseNotesLists(dataUpdatesList),
   };
 }
-
-
-// export async function fetchReleaseNotesData() {
-//   // const fetches = [
-//   //   axios.get(`${RELEASE_NOTES_MD_URL}?ts=${ts}`),
-//   // ];
-//   // if (CCDI_DATA_UPDATES_MD_URL) {
-//   //   fetches.push(axios.get(`${CCDI_DATA_UPDATES_MD_URL}?ts=${ts}`));
-//   // }
-//   // const results = await Promise.allSettled(fetches);
-
-//   const hubList = parseReleaseNotesMarkdown(C3DCReleaseNotesData).releaseNotesList;
-//   const dataUpdatesList = parseReleaseNotesMarkdown(C3DCReleaseNotesData).releaseNotesList; // TODO: Add data updates list
-
-//   return {
-//     releaseNotesList: mergeReleaseNotesLists(hubList),
-//     ccdiDataUpdatesList: mergeReleaseNotesLists(dataUpdatesList),
-//   };
-// }
