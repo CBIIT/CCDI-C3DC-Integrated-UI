@@ -684,7 +684,7 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
     }, [siteUpdateNav]);
 
     const handleViewPDF = () => {
-        window.open('/CCDI_Hub_Release_Notes.pdf', '_blank');
+        window.open('/C3DC_Release_Notes.pdf', '_blank');
     };
 
     const handleClick = (idx) => {
