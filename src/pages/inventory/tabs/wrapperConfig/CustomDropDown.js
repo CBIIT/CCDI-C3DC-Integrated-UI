@@ -458,8 +458,13 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
   }
 
   const getExistingCohortDropDownItem = (index,option,hiddenSelectedRows,totalRowCount) => {
-    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length ===0 || exceedLimitAllParticipant;
+    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length === 0 || exceedLimitAllParticipant;
     const isSelectedParticipantDisabled = hiddenSelectedRows.length === 0 || checkedItems.length === 0 || exceedLimitSelectedParticipant;
+    if (option === "Selected Participants" && checkedItems.length === 0) {
+      return (
+        <DropdownItem key={index}  isDisabled={true}  onClick={()=>{setShowPopupMessage("Please Select a cohort from the list")}}>{option}</DropdownItem>
+      )
+    }
     if (option === "Selected Participants") {
       return (
         <DropdownItem key={index}  isDisabled={isSelectedParticipantDisabled}  onClick={()=>{onExistingOptionSelect(option.toLowerCase(),isSelectedParticipantDisabled, totalRowCount)}}>{option}</DropdownItem>
