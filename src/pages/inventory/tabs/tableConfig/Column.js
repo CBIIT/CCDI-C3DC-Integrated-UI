@@ -320,7 +320,17 @@ export const CustomCellView = (props) => {
     }
     
     if (ids.length === 0) {
+      if (typeof dataFormatter === 'function') {
+        const formatted = dataFormatter(rawData);
+        if (formatted) {
+          return <>{ReactHtmlParser(String(formatted))}</>;
+        }
+      }
       return <></>;
+    }
+
+    if (typeof dataFormatter === 'function') {
+      ids = ids.map((id) => String(dataFormatter(id)));
     }
     
     // Component to handle modal state
