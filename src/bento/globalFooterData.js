@@ -35,7 +35,7 @@ export default {
         },
         {
           text: 'Release Notes',
-          link: '/release-notes-pdf',
+          link: '/release-notes',
           openNewTab: 'true',
         }
       ],
