@@ -1,11 +1,11 @@
 const COLORS_EVEN = [
-  '#137E87',
-  '#99A4E4',
-  '#4555AB',
-  '#CB2809',
-  '#DFC798',
-  '#CECECE',
-  '#9FD1D6',
+  '#00529C',
+  '#009AC9',
+  '#50E5B8',
+  '#FF814D',
+  '#FFD453',
+  '#A84C24',
+  '#D6D8DF',
 ];
 
 // const COLORS_ODD = [

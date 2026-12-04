@@ -151,11 +151,12 @@ export default () => ({
         textTransform: 'none',
         color: '#3d4241',
         marginLeft: '0px',
-        border: '1px solid #ffffff',
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #063134',
         '&:hover': {
-          backgroundColor: '#ffffff',
-          border: '1px solid #ffffff',
-          color: 'white',
+          backgroundColor: '#C4E3E6',
+          border: '1px solid #063134',
+          color: '#337478',
         },
     },
     linkButtonStyle: {

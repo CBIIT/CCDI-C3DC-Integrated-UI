@@ -40,64 +40,64 @@ const theme = {
     MuiListItem: {
       root: {
         '&.diagnosisCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.diagnosisCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.geneticanalysisCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.geneticanalysisCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.demographicsCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.demographicsCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.treatmentCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.treatmentCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.treatmentresponseCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.treatmentresponseCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.survivalCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.survivalCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.samplesCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.samplesCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.datacategoryCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.datacategoryCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.studyCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.studyCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
         '&.sequencinglibraryCheckedEven': {
-          backgroundColor: '#E4F6F5',
+          backgroundColor: '#EFF3F1',
         },
         '&.sequencinglibraryCheckedOdd': {
-          backgroundColor: '#EAFFFE',
+          backgroundColor: '#F9FAFA',
         },
       },
     },
@@ -126,8 +126,8 @@ const theme = {
     MuiTypography: {
       root: {
         '&.diagnosisSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -136,8 +136,8 @@ const theme = {
 
         },
         '&.geneticanalysisSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -145,8 +145,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.demographicsSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -155,8 +155,8 @@ const theme = {
 
         },
         '&.treatmentSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -165,8 +165,8 @@ const theme = {
 
         },
         '&.treatmentresponseSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -174,8 +174,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.survivalSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -183,8 +183,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.samplesSubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -192,8 +192,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.datacategorySubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -201,8 +201,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.studySubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',
@@ -210,8 +210,8 @@ const theme = {
           fontWeight: '600',
         },
         '&.sequencinglibrarySubjects': {
-          color: '#325A67',
-          backgroundColor: '#CEECEB',
+          color: '#504343',
+          backgroundColor: '#D8D8D8',
           padding: '1px 2px',
           fontSize: '11px',
           fontFamily: 'Nunito',

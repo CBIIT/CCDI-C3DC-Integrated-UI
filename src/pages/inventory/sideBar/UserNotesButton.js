@@ -4,30 +4,29 @@ import {
     Modal, Box, Button, IconButton, withStyles
 } from '@material-ui/core';
 import styles from './UserNotesButtonStyles';
-import userguideIcon from '../../../assets/icons/Notes_Icon.svg';
-import userguideIconWhite from '../../../assets/icons/Notes_Icon_White.svg';
+import userguideIcon from '../../../assets/icons/Notes_Icon_Teal.svg';
 import CloseIcon from '@material-ui/icons/Close';
 
 const UserNotesButtonContainer = styled.div`
-    background-color: #337478;
+    background-color: #DBF0F3;
     .buttonContainer {
         display: flex;
-        margin-left: 6px;
-        padding-top: 10px;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12.5px 0;
     }
 
     .buttonText {
-        color: #ffffff;
-        font-weight: 400;
+        color: #415153;
+        font-family: "Nunito";
+        font-weight: 600;
         font-size: 14px;
-        line-height: 30px;
-        margin-left: 8px;
+        line-height: 8px;
     }
 `;
 
 const UserNotesButton = ({classes}) => {
     const [open, setOpen] = useState(false);
-    const [isHover, setIsHover] = useState(false);
     
     const handleClickOpen = () => {
         setOpen(true);
@@ -44,10 +43,8 @@ const UserNotesButton = ({classes}) => {
                     variant="outlined"
                     onClick={handleClickOpen}
                     className={classes.customButton}
-                    onMouseEnter={() => setIsHover(true)}
-                    onMouseLeave={() => setIsHover(false)}
                 >
-                    <img src={isHover ? userguideIcon : userguideIconWhite} alt="user guide icon" />
+                    <img src={userguideIcon} alt="user guide icon" />
                 </Button>
                 <div className='buttonText'>Notes to User</div>
             </div>

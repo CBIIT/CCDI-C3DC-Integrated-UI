@@ -1,32 +1,32 @@
-import React, { useState } from 'react';
+import React from 'react';
 import styled from 'styled-components';
 import { Button, withStyles } from '@material-ui/core';
 import styles from './ExploreUserGuideStyle';
-import userguideIcon from '../../../assets/icons/Explore_User_Guide_Icon.svg';
-import userguideIconWhite from '../../../assets/icons/Explore_User_Guide_Icon_White.svg';
+import userguideIcon from '../../../assets/icons/Explore_User_Guide_Icon_Teal.svg';
 import { useUserGuide } from './UserGuideContext';
 
 const UseGuideButtonContainer = styled.div`
-  background-color: #337478;
+  background-color: #DBF0F3;
 
   .buttonContainer {
     display: flex;
-    margin-left: 6px;
-    padding-top: 10px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12.5px 0;
   }
 
   .buttonText {
-    color: #ffffff;
-    font-weight: 400;
+    color: #415153;
+    font-family: "Nunito";
     font-size: 14px;
-    line-height: 30px;
-    margin-left: 8px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 8px;
   }
 `;
 
 const ExploreUserGuide = ({ classes }) => {
   const { openUserGuide } = useUserGuide();
-  const [isHover, setIsHover] = useState(false);
 
   return (
     <UseGuideButtonContainer>
@@ -36,10 +36,8 @@ const ExploreUserGuide = ({ classes }) => {
           onClick={() => openUserGuide()}
           className={classes.customButton}
           classes={{ root: classes.clearAllButtonRoot }}
-          onMouseEnter={() => setIsHover(true)}
-          onMouseLeave={() => setIsHover(false)}
         >
-          <img src={isHover ? userguideIcon : userguideIconWhite} alt="user guide icon" />
+          <img src={userguideIcon} alt="user guide icon" />
         </Button>
         <div className="buttonText">Explore the CCDI User Guide</div>
       </div>

@@ -11,40 +11,44 @@ export default () => ({
     textTransform: 'none',
     color: '#3d4241',
     marginLeft: '0px',
-    border: '1px solid #ffffff',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #063134',
     '&:hover': {
       backgroundColor: '#ffffff',
       color: '#337478',
+    },
+    '&.Mui-disabled': {
+      backgroundColor: '#FFFFFF',
+      border: '1px solid #063134',
     },
   },
   divider: {
     marginLeft: '0px',
     marginRight: '0px',
     height: '8px',
-    // backgroundColor: '#4D889E',
     '&.divider0': {
-      backgroundColor: '#4D889E',
+      backgroundColor: '#3288A6',
     },
     '&.divider1': {
-      backgroundColor: '#974599',
+      backgroundColor: '#C78800',
     },
     '&.divider2': {
-      backgroundColor: '#4150A4',
+      backgroundColor: '#39A28A',
     },
     '&.divider3': {
-      backgroundColor: '#E9B34A',
+      backgroundColor: '#9852DC',
     },
     '&.divider4': {
-      backgroundColor: '#CD5C4E',
+      backgroundColor: '#006B57',
     },
     '&.divider5': {
-      backgroundColor: '#1F6BBF',
+      backgroundColor: '#862405',
     },
     '&.divider6': {
-      backgroundColor: '#60C4A1',
+      backgroundColor: '#3288A6',
     },
     '&.divider7': {
-      backgroundColor: '#357288',
+      backgroundColor: '#C78800',
     },
     '&.divider8': {
       backgroundColor: '#974599',
@@ -52,22 +56,26 @@ export default () => ({
   },
   floatRight: {
     display: 'flex',
-    backgroundColor: '#337478',
-    padding: '7px 0px 10px 6px',
+    alignItems: 'center',
+    gap: '10px',
+    backgroundColor: '#DBF0F3',
+    padding: '8px 12.5px',
   },
   resetText: {
     marginTop: '0px',
-    marginLeft: '8px',
-    color: '#ffffff',
+    color: '#415153',
+    fontFamily: 'Nunito',
+    fontWeight: 600,
     fontSize: 14,
-    lineHeight: '30px',
+    lineHeight: '20px',
   },
   resetTextDisabled: {
     marginTop: '0px',
-    marginLeft: '8px',
-    color: '#ffffff',
+    color: '#415153',
+    fontFamily: 'Nunito',
+    fontWeight: 600,
     fontSize: 14,
-    lineHeight: '30px',
+    lineHeight: '8px',
   },
   backdrop: {
     width: '100%',
@@ -87,28 +95,41 @@ export default () => ({
     borderLeft: 'thin solid #8A7F7C',
   },
   activeFiltersCount: {
-    color: '#ffffff',
+    color: '#415153',
     textAlign: 'center',
     display: 'flex',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '8px 0',
-    margin: '0 8px',
-    borderTop: '#ADADAD 0.5px solid',
+    height: '35px',
+    boxSizing: 'border-box',
+    padding: '0 16px 0 4px',
+    margin: '0 12.5px 5px',
+    borderTop: '#000000 0.5px solid',
     '& span': {
-      color: '#ffffff',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: '31px',
+      height: '19px',
+      boxSizing: 'border-box',
+      flexShrink: 0,
+      color: '#415153',
       fontSize: '11px',
-      border: '0.5px solid #ffffff',
+      border: '0.5px solid #415153',
       padding: '0 4px',
     }
   },
   activeFilterLegend: {
-    color: '#9CE1E5',
-    margin: '0 16px',
-    padding: '16px 0',
+    backgroundColor: '#DBF0F3',
+    color: '#312E2E',
+    // margin: '0 16px',
+    padding: '16px',
     fontStyle: 'italic',
+    fontFamily: 'Open Sans',
+    fontWeight: 400,
+    fontSize: 14,
     '& svg': {
-      marginRight: '8px',
+      marginLeft: '8px',
     }
   },
   sideBarCover: {
@@ -124,16 +145,21 @@ export default () => ({
     overflow: 'auto',
     zIndex: '99',
     position: 'relative',
-    backgroundColor: '#337478',
+    backgroundColor: '#FFFFFF',
   },
   sideBarMenuSider: {
     width: '262px',
+  },
+  sidebarActions: {
+    backgroundColor: '#DBF0F3',
+    display: 'flow-root',
+    borderBottom: '1px solid #000000',
   },
   siderContent: {
     listStyle: 'none',
     padding: '0px',
     margin: '0px',
-    backgroundColor: '#f4f4f4',
+    backgroundColor: '#FFFFFF',
     '& li': {
       height: '50px',
       lineHeight: '50px',
@@ -188,9 +214,12 @@ export default () => ({
     display: 'flex',
     justifyContent: 'flex-end',
     fontSize: '14px',
-    height: '22px',
+    backgroundColor: '#FFFFFF',
+    height: '25px',
+    padding: '10px 10px 0',
+    boxSizing: 'border-box',
     cursor: 'pointer',
-    marginRight: '10px',
+    marginRight: 0,
     '& a': {
       width: '16px',
       '& svg': {
@@ -200,7 +229,7 @@ export default () => ({
     }
   },
   contentPanelBody: {
-    marginTop: '20px',
+    marginTop: 0,
     backgroundColor: '#ffffff',
   },
   rightContent: {

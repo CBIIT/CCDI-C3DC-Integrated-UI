@@ -30,6 +30,7 @@ import vectorIcon from '../../assets/icons/Vector_icon.svg';
 import closeIcon from '../../assets/icons/Window_Close_Icon.svg';
 import UserNotesButton from './sideBar/UserNotesButton.js';
 import SwitchNav from './switchNav/switchNav.js';
+import clearFiltersIcon from '../../assets/icons/Clear_Icon_Teal.svg';
 
 const ULSection = styled.ul`
   li {
@@ -56,10 +57,10 @@ const ULSection = styled.ul`
 const SideBarContentPanel = styled.div`
   width: ${(props) => (props.selected === -1 ? '262px' : '270px')};
   margin-left: ${(props) => (props.selected === -1 ? '-262px' : '0px')};
-  padding: 16px 0 0 0;
-  background-color: transparent;
+  padding: 0;
+  border-left: thin solid #8A7F7C;
   transition: all .5s;
-  background-color: #DDEDEE;
+  background-color: #F1F1F1;
 `;
 
 const RightContentPanel = styled.div`
@@ -72,15 +73,14 @@ const RightContentPanel = styled.div`
 
 const getDividerColor = (index) => {
   const colors = [
-    '#4D889E', // divider0
-    '#974599', // divider1
-    '#4150A4', // divider2
-    '#E9B34A', // divider3
-    '#CD5C4E', // divider4
-    '#1F6BBF', // divider5
-    '#60C4A1', // divider6
-    '#357288', // divider7
-    '#974599', // divider8
+    '#3288A6', // divider0: Diagnosis
+    '#C78800', // divider1: Genetic Analysis
+    '#39A28A', // divider2: Demographics
+    '#9852DC', // divider3: Survival
+    '#006B57', // divider4: Treatment
+    '#862405', // divider5: Treatment Response
+    '#3288A6', // divider6: Samples
+    '#C78800', // divider7: Study
   ];
   return colors[index % colors.length]; // Use modulo to cycle through colors if needed
 };
@@ -205,7 +205,6 @@ const Inventory = ({
     * 2. disable - true/ false
   */
   const CustomClearAllFiltersBtn = ({ onClearAllFilters, disable }) => {
-    const [isHover, setIsHover] = useState(false);
     const query = new URLSearchParams(location.search);
     const navigate = useNavigate();
     return (
@@ -244,12 +243,9 @@ const Inventory = ({
             });
           }}
           className={classes.customButton}
-          onMouseEnter={() => setIsHover(true)}
-          onMouseLeave={() => setIsHover(false)}
-          style={disable ? { border: '1px solid #ffffff' } : {}}
         >
           <img
-            src={disable ? resetIcon.src : (isHover ? resetIcon.srcActiveHover : resetIcon.srcActive)}
+            src={clearFiltersIcon}
             height={resetIcon.size}
             width={resetIcon.size}
             alt={resetIcon.alt}
@@ -293,21 +289,22 @@ const Inventory = ({
             </label>
             <div className={classes.sideBarMenuSider}>
               <SwitchNav />
-              <ExploreUserGuide />
-              <UserNotesButton />
-              <ClearAllFiltersBtn
-                Component={CustomClearAllFiltersBtn}
-                activeFilters={activeFilters}
-              />
-              <div className={classes.activeFiltersCount}>
-                Total Filters Selected:
-                <span>{activeFiltersCount}</span>
+              <div className={classes.sidebarActions}>
+                <ExploreUserGuide />
+                <UserNotesButton />
+                <ClearAllFiltersBtn
+                  Component={CustomClearAllFiltersBtn}
+                  activeFilters={activeFilters}
+                />
+                <div className={classes.activeFiltersCount}>
+                  Total Filters Selected:
+                  <span>{activeFiltersCount}</span>
+                </div>
               </div>
               <ULSection className={classes.siderContent}>
                 {sectionList.map((category, idx) => {
                   return (
                     <React.Fragment key={category}>
-                      <Divider className={`${classes.divider} divider${idx}`} />
                       <li onClick={() => handleCategoryClick(idx)}>
                         <div className={classes.categoryContainer}>
                           <div className={classes.categoryTitleContainer}>
@@ -346,11 +343,13 @@ const Inventory = ({
                           )}
                         </div>
                       </li>
+                      <Divider className={`${classes.divider} divider${idx}`} />
                     </React.Fragment>
                   );
                 })}
               </ULSection>
               <div className={classes.activeFilterLegend}>
+                <span>Facet(s) selected denoted with</span>
                 <svg
                   width="9"
                   height="9"
@@ -358,15 +357,14 @@ const Inventory = ({
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <circle cx="4.5" cy="4.5" r="4.5" fill="#9CE1E5" />
+                  <circle cx="4.5" cy="4.5" r="4.5" fill="#616161" />
                 </svg>
-                <span>denotes facet(s) selected</span>
               </div>
             </div>
           </div>
           {
             <SideBarContentPanel selected={selectedSection}>
-              <div className={classes.contentPanelHeader}>
+              <div className={classes.contentPanelHeader} style={{ display: selectedSection === -1 ? 'none' : 'flex' }}>
                 <a
                   href="/#"
                   onClick={(event) => handleCloseContentPanelClick(event)}

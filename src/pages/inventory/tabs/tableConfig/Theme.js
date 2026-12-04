@@ -3,10 +3,12 @@ export const tblHeader = {
     head: {
       color: '#0F253A',
       position: 'relative',
-      fontSize: '15px',
-      fontFamily: 'Open Sans',
-      fontWeight: '700',
-      letterSpacing: '0.06em',
+      fontSize: '17px',
+      fontFamily: 'Inter',
+      fontStyle: 'normal',
+      fontWeight: 700,
+      lineHeight: '17px',
+      letterSpacing: 'normal',
       textDecoration: 'none',
     },
   },
@@ -14,10 +16,12 @@ export const tblHeader = {
     root: {
       color: '#0F253A',
       position: 'relative',
-      fontSize: '15px',
-      fontFamily: 'Open Sans',
-      fontWeight: '700',
-      letterSpacing: '0.06em',
+      fontSize: '17px',
+      fontFamily: 'Inter',
+      fontStyle: 'normal',
+      fontWeight: 700,
+      lineHeight: '17px',
+      letterSpacing: 'normal',
       textDecoration: 'none',
       '&:hover': {
         color: '#13344A',
@@ -32,9 +36,41 @@ export const tblHeader = {
       borderBottom: '1px solid #000000',
     },
   },
+  MuiCheckbox: {
+    colorPrimary: {
+      color: '#969696', // Unchecked
+      marginLeft: '15px',
+      '&.Mui-checked': {
+        color: '#6D5F5B', // Checked
+      },
+      '&.MuiCheckbox-indeterminate': {
+        color: '#6D5F5B', // Some rows selected
+      },
+    },
+  },
 };
 
 const tblBody = {
+  MuiTableRow: {
+    root: {
+      '&:nth-child(even)': {
+        background: '#FFFFFF', // Rows 2, 4, 6…
+      },
+      '&:nth-child(odd)': {
+        background: '#F4F5F5', // Rows 1, 3, 5…
+      },
+    },
+  },
+  MuiCheckbox: {
+    root: {
+      color: '#969696', // Unchecked outline
+    },
+    colorSecondary: {
+      '&.Mui-checked': {
+        color: '#6D5F5B', // Checked box
+      },
+    },
+  },
   MuiTableCell: {
     root: {
       minHeight: '45px',
@@ -44,15 +80,30 @@ const tblBody = {
     },
     paddingCheckbox: {
       width: '48px',
-      padding: '0 0 0 16px',
+      padding: '0 0 0 19px',
     },
     body: {
-      fontFamily: 'Open Sans',
-      fontSize: '14px',
+      fontFamily: 'Inter',
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontSize: '16px',
+      lineHeight: '17px',
       color: '#24415C',
       '& p': {
-        fontFamily: 'Open Sans',
-        fontSize: '14px',
+        fontFamily: 'Inter',
+        fontWeight: 400,
+        fontStyle: 'normal',
+        fontSize: '16px',
+        lineHeight: '17px',
+      },
+      '& a, & a p': {
+        fontFamily: 'Inter',
+        fontSize: '16px',
+        fontWeight: 600,
+        fontStyle: 'normal',
+        lineHeight: '17px',
+        color: '#455299',
+        textDecoration: 'underline',
       },
       '&.pubmed_id': {
         minWidth: '150px',
@@ -132,6 +183,12 @@ const tblBody = {
       '&.acl': {
         textAlign: 'center',
       },
+      '&.age_at_treatment_start': {
+        minWidth: '150px',
+        '& p': {
+          lineBreak: 'anywhere',
+        },
+      },
     },
   },
 }
@@ -150,13 +207,20 @@ export const extendedView = {
         marginLeft: 'auto',
       },
       caption: {
-        textTransform: 'none',
         fontFamily: 'Open Sans',
-        fontSize: '14px',
+        fontWeight: 400,
+        fontStyle: 'normal',
+        fontSize: '12px',
+        lineHeight: '14px',
+        textTransform: 'uppercase',
       },
       select: {
         fontFamily: 'Open Sans',
-        fontSize: '14px',
+        fontWeight: 400,
+        fontStyle: 'normal',
+        fontSize: '12px',
+        lineHeight: '14px',
+        textTransform: 'uppercase',
       },
       toolbar: {
         minHeight: '40px',
@@ -221,6 +285,12 @@ export const toolbar = {
         minHeight: '35px',
       },
     },
+    gutters: {
+      paddingLeft: '24px',
+      '@media (min-width: 600px)': {
+        paddingLeft: '30px',
+      },
+    },
   },
 };
 
@@ -238,13 +308,20 @@ export const tblPgn = {
       minHeight: '40px',
     },
     caption: {
-      textTransform: 'none',
       fontFamily: 'Open Sans',
-      fontSize: '14px',
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontSize: '12px',
+      lineHeight: '14px',
+      textTransform: 'uppercase',
     },
     select: {
       fontFamily: 'Open Sans',
-      fontSize: '14px',
+      fontWeight: 400,
+      fontStyle: 'normal',
+      fontSize: '12px',
+      lineHeight: '14px',
+      textTransform: 'uppercase',
     },
   },
   MuiSelect: {
@@ -299,6 +376,41 @@ export const tblContainer = {
       transform: 'rotateX(180deg)',
       boxShadow: 'none',
       borderRadius: '0',
+      
+      /* Add top scroll container */
+      '&::-webkit-scrollbar': {
+        height: '6px',
+      },
+      '&::-webkit-scrollbar-track': {
+        backgroundColor: '#F4EEE5',
+      },
+      '&::-webkit-scrollbar-thumb': {
+        backgroundColor: '#96CFED',
+        borderRadius: 0,
+      },
+      '&::-webkit-scrollbar-thumb:hover': {
+        backgroundColor: '#96CFED',
+      },
+      '&::-webkit-scrollbar-button': {
+        display: 'none',
+        width: 0,
+      },
+
+      /* Add bottom scroll container */
+      '& + #addScrollContainer': {
+        maxHeight: '6px',
+      
+        '&::-webkit-scrollbar': {
+          height: '6px',
+        },
+        '&::-webkit-scrollbar-track': {
+          backgroundColor: '#F4EEE5',
+        },
+        '&::-webkit-scrollbar-thumb': {
+          backgroundColor: '#96CFED',
+          borderRadius: 0,
+        },
+      },
     }
   },
   MuiTable: {
