@@ -11,6 +11,9 @@ jest.mock('../../src/components/ScrollButton/ScrollButtonView', () => () => <div
 jest.mock('../../src/pages/landing/landingController', () => () => <div>Home Page</div>);
 jest.mock('../../src/pages/about/AboutView', () => () => <div>About Page</div>);
 jest.mock('../../src/pages/pdfReader/pdfReader', () => () => <div>PDF Reader Page</div>);
+jest.mock('../../src/pages/releaseNotePage/releaseNotePageController', () => () => (
+  <div>Release Notes Page</div>
+));
 jest.mock('../../src/pages/dmn/DataModelNavigator', () => () => <div>Data Model Page</div>);
 jest.mock('../../src/pages/error/Error', () => () => <div>Error Page</div>);
 jest.mock('../../src/pages/globalSearch/searchController', () => () => <div>Search Page</div>);
@@ -48,6 +51,7 @@ describe('Layout routes', () => {
       ['/home', 'Home Page'],
       ['/about', 'About Page'],
       ['/data-model', 'Data Model Page'],
+      ['/release-notes', 'Release Notes Page'],
       ['/release-notes-pdf', 'PDF Reader Page'],
       ['/user-guide', 'PDF Reader Page'],
       ['/sitesearch?keyword=aml', 'Search Page'],

@@ -92,7 +92,7 @@ export const navbarSublists = {
     },
     {
       name: 'Release Notes',
-      link: '/release-notes-pdf',
+      link: '/release-notes',
       className: 'navMobileSubItem',
       externalLink: true,
     },
