@@ -36,6 +36,18 @@ export const tblHeader = {
       borderBottom: '1px solid #000000',
     },
   },
+  MuiCheckbox: {
+    colorPrimary: {
+      color: '#969696', // Unchecked
+      marginLeft: '15px',
+      '&.Mui-checked': {
+        color: '#6D5F5B', // Checked
+      },
+      '&.MuiCheckbox-indeterminate': {
+        color: '#6D5F5B', // Some rows selected
+      },
+    },
+  },
 };
 
 const tblBody = {
@@ -49,6 +61,16 @@ const tblBody = {
       },
     },
   },
+  MuiCheckbox: {
+    root: {
+      color: '#969696', // Unchecked outline
+    },
+    colorSecondary: {
+      '&.Mui-checked': {
+        color: '#6D5F5B', // Checked box
+      },
+    },
+  },
   MuiTableCell: {
     root: {
       minHeight: '45px',
@@ -58,7 +80,7 @@ const tblBody = {
     },
     paddingCheckbox: {
       width: '48px',
-      padding: '0 0 0 16px',
+      padding: '0 0 0 19px',
     },
     body: {
       fontFamily: 'Inter',
@@ -261,6 +283,12 @@ export const toolbar = {
     regular: {
       '@media (min-width: 600px)': {
         minHeight: '35px',
+      },
+    },
+    gutters: {
+      paddingLeft: '24px',
+      '@media (min-width: 600px)': {
+        paddingLeft: '30px',
       },
     },
   },
