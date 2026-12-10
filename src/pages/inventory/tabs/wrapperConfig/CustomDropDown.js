@@ -403,19 +403,26 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
     }
   };
 
-  const onExistingOptionSelect = (option,isDisabled,totalRowCount) =>{
-    if(option === "all participants" && totalRowCount>4000){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
-    }if(option === "all participants" && exceedLimitAllParticipant){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
+  const onExistingOptionSelect = (option, isDisabled, totalRowCount) => {
+    if (option === "all participants" && totalRowCount > 4000) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
     }
-
-    if(option === "selected participants" && isDisabled){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
+    if (option === "all participants" && exceedLimitAllParticipant) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
     }
-    if(!isDisabled){
-      handleSelect(option);    }
-  }
+    if (option === "selected participants" && exceedLimitSelectedParticipant) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
+    }
+    if (!isDisabled) {
+      handleSelect(option);
+    }
+  };
   
   const dropDownListRef = useRef(null);
 
@@ -452,8 +459,13 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
   }
 
   const getExistingCohortDropDownItem = (index,option,hiddenSelectedRows,totalRowCount) => {
-    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length ===0 || exceedLimitAllParticipant;
+    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length === 0 || exceedLimitAllParticipant;
     const isSelectedParticipantDisabled = hiddenSelectedRows.length === 0 || checkedItems.length === 0 || exceedLimitSelectedParticipant;
+    if (option === "Selected Participants" && checkedItems.length === 0) {
+      return (
+        <DropdownItem key={index}  isDisabled={true}  onClick={()=>{setShowPopupMessage("Please Select a cohort from the list")}}>{option}</DropdownItem>
+      )
+    }
     if (option === "Selected Participants") {
       return (
         <DropdownItem key={index}  isDisabled={isSelectedParticipantDisabled}  onClick={()=>{onExistingOptionSelect(option.toLowerCase(),isSelectedParticipantDisabled, totalRowCount)}}>{option}</DropdownItem>
