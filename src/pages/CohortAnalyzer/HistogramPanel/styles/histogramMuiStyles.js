@@ -20,6 +20,9 @@ export const useHistogramPanelMuiStyles = makeStyles({
   chartPlotArea: {
     width: '100%',
     flex: '0 0 auto',
+    '& .recharts-surface': {
+      display: 'block',
+    },
   },
   headerCloseButton: {
     display: 'inline-flex',
@@ -33,11 +36,7 @@ export const useHistogramPanelMuiStyles = makeStyles({
     color: '#1C2B33',
     lineHeight: 0,
     margin: 0,
-    /* Optical: X glyph reads slightly right-heavy — nudge the art left without
-       changing the shared action-icon flex gap. */
-    '& img': {
-      transform: 'translateX(-3px)',
-    },
+    transform: 'translateX(-3px)',
     '&:hover': {
       backgroundColor: 'rgba(0, 0, 0, 0.06)',
     },

@@ -1,6 +1,6 @@
 import React from 'react';
-import figure9 from '../../../../assets/explore/Figure9.jpg';
-import figure10 from '../../../../assets/explore/Figure10.jpg';
+import figure9 from '../../../../assets/explore/Figure9.webp';
+import figure10 from '../../../../assets/explore/Figure10.webp';
 
 const CartManifestSection = ({ classes }) => (
   <div>

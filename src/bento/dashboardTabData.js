@@ -1,7 +1,7 @@
 /* eslint-disable */
 import gql from 'graphql-tag';
 import { cellTypes, cellStyles } from '@bento-core/table';
-import { customParticipantsTabDownloadCSV, customFilesTabDownloadCSV, customSamplesTabDownloadCSV, customStudyTabDownloadCSV, customDiagnosisTabDownloadCSV, customGeneticAnalysisTabDownloadCSV, customTreatmentTabDownloadCSV, customTreatmentResponseTabDownloadCSV, customSurvivalTabDownloadCSV } from './tableDownloadCSV';
+import { customParticipantsTabDownloadCSV, customFilesTabDownloadCSV, customSamplesTabDownloadCSV, customImagingDataTabDownloadCSV, customStudyTabDownloadCSV, customDiagnosisTabDownloadCSV, customGeneticAnalysisTabDownloadCSV, customTreatmentTabDownloadCSV, customTreatmentResponseTabDownloadCSV, customSurvivalTabDownloadCSV } from './tableDownloadCSV';
 import { dataFormatTypes } from '@bento-core/table';
 import questionIcon from '../assets/icons/Question_Icon.svg';
 import React from 'react';
@@ -13,6 +13,9 @@ const formatAgeValue = (dt) => {
       return 'Not Reported';
     }
     return dt.map((value) => formatAgeValue(value)).join('<br>');
+  }
+  if (typeof dt === 'string' && dt.includes(';')) {
+    return dt.split(';').map((value) => formatAgeValue(value.trim())).join('<br>');
   }
   if (dt === -999 || dt === '-999' || dt == null || dt === '') {
     return 'Not Reported';
@@ -30,12 +33,70 @@ const formatRaceValue = (dt) => {
   if (dt == null || dt === '') {
     return '';
   }
-  return String(dt)
-    .replace(/^\[|\]$/g, '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .join('; ');
+  const text = String(dt).trim();
+  // Legacy bracketed lists. Joined race_str values are already delimited with "; ".
+  if (text.startsWith('[') && text.endsWith(']')) {
+    return text
+      .slice(1, -1)
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join('; ');
+  }
+  return text;
+};
+
+// One entry per diagnosis record. Sites inside a single diagnosis stay comma-separated.
+const formatDiagnosisItem = (item) => {
+  if (Array.isArray(item)) {
+    return item
+      .map((part) => (part == null || part === '' ? 'Not Reported' : String(part).trim()))
+      .join(', ');
+  }
+  if (item == null) {
+    return '';
+  }
+  const text = String(item).trim();
+  if (text === '[]') {
+    return '';
+  }
+  if (text.startsWith('[') && text.endsWith(']')) {
+    return text.slice(1, -1).trim();
+  }
+  return text;
+};
+
+const formatDiagnosisList = (value) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => formatDiagnosisItem(item)).join('; ');
+  }
+  return formatDiagnosisItem(value);
+};
+
+const formatDiagnosisAge = (value) => {
+  const one = (item) => {
+    if (item === -999 || item === '-999' || item == null || item === '') {
+      return 'Not Reported';
+    }
+    return String(item);
+  };
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return 'Not Reported';
+    }
+    return value.map(one).join('; ');
+  }
+  if (typeof value === 'string' && value.includes(';')) {
+    return value.split(';').map((item) => one(item.trim())).join('; ');
+  }
+  return one(value);
+};
+
+const diagnosisListCell = {
+  cellType: cellTypes.CUSTOM_ELEM,
+  cellStyle: cellStyles.TRANSFORM,
+  dataFormatter: formatDiagnosisList,
+  valueDelimiter: '; ',
 };
 
 // OpenSearch array-as-string values: "[Complete Response]" => "Complete Response"
@@ -252,7 +313,6 @@ query search (
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -304,7 +364,6 @@ query search (
         first_event: $first_event,
         cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
         age_at_treatment_end: $age_at_treatment_end,
@@ -332,13 +391,14 @@ query search (
     ) {
         numberOfDiagnosis
         numberOfGeneticAnalyses
-        numberOfFiles
         numberOfParticipants
         numberOfSamples
         numberOfStudies
         numberOfSurvivals
         numberOfTreatments
         numberOfTreatmentResponses
+        numberOfFiles
+        numberOfIDC
         participantsFileCount
         
         # Widget counts
@@ -479,10 +539,6 @@ query search (
           group
           subjects
         }
-        filterParticipantCountByTreatmentAgent{
-          group
-          subjects
-        }
         filterParticipantCountByAgeAtTreatmentStart {
           lowerBound
           upperBound
@@ -590,15 +646,26 @@ query fileOverview(
     $diagnosis_classification_system: [String] ,
     $diagnosis_category: [String],
     $diagnosis_basis: [String] ,
+    $alteration: [String],
+    $alteration_type: [String],
+    $fusion_partner_gene: [String],
+    $gene_symbol: [String],
+    $reported_significance: [String],
+    $reported_significance_system: [String],
+    $status: [String],
     $last_known_survival_status: [String] ,
     $age_at_last_known_survival_status: [Int],
     $age_at_last_known_survival_status_unknownAges: [String],
     $first_event: [String],
+    $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
+    $age_at_treatment_end: [Int],
+    $age_at_treatment_end_unknownAges: [String],
+    $response: [String],
     $response_category: [String] ,
+    $response_system: [String],
     $age_at_response: [Int] ,
     $age_at_response_unknownAges: [String],
     $sample_anatomic_site: [String] ,
@@ -633,15 +700,26 @@ query fileOverview(
         diagnosis_classification_system: $diagnosis_classification_system,
         diagnosis_category: $diagnosis_category,
         diagnosis_basis: $diagnosis_basis,
+        alteration: $alteration,
+        alteration_type: $alteration_type,
+        fusion_partner_gene: $fusion_partner_gene,
+        gene_symbol: $gene_symbol,
+        reported_significance: $reported_significance,
+        reported_significance_system: $reported_significance_system,
+        status: $status,
         last_known_survival_status: $last_known_survival_status,
         age_at_last_known_survival_status: $age_at_last_known_survival_status,
         age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges,
         first_event: $first_event,
+        cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
+        age_at_treatment_end: $age_at_treatment_end,
+        age_at_treatment_end_unknownAges: $age_at_treatment_end_unknownAges,
+        response: $response,
         response_category: $response_category,
+        response_system: $response_system,
         age_at_response: $age_at_response,
         age_at_response_unknownAges: $age_at_response_unknownAges,
         sample_anatomic_site: $sample_anatomic_site,
@@ -658,7 +736,7 @@ query fileOverview(
         library_source_material: $library_source_material,
         library_source_molecule: $library_source_molecule,
         library_strategy: $library_strategy,
-        file_mapping_level: $file_mapping_level
+        file_mapping_level: $file_mapping_level,
         first: $first, 
         offset: $offset, 
         order_by: $order_by,
@@ -676,6 +754,8 @@ query fileOverview(
         file_id
         anatomic_site
         participant_age_at_collection
+        sample_tumor_status
+        tumor_spatial_extent
         sample_description
         percent_tumor
         percent_necrosis
@@ -1657,7 +1737,6 @@ query sampleOverview(
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -1712,7 +1791,6 @@ query sampleOverview(
         first_event: $first_event,
         cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
         age_at_treatment_end: $age_at_treatment_end,
@@ -1787,7 +1865,6 @@ query participantOverview(
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -1842,7 +1919,6 @@ query participantOverview(
         first_event: $first_event,
         cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
         age_at_treatment_end: $age_at_treatment_end,
@@ -1874,10 +1950,42 @@ query participantOverview(
     ) {
         id
         participant_id
-        dbgap_accession
-        study_id
         race
         sex_at_birth
+        diagnosis
+        diagnosis_category
+        age_at_diagnosis
+        diagnosis_anatomic_site
+        disease_phase
+        last_known_survival_status
+        age_at_last_known_survival_status
+        event_free_survival_status
+        age_at_event_free_survival_status
+        first_event
+        cause_of_death
+        treatment_type
+        age_at_treatment_start
+        age_at_treatment_end
+        dbgap_accession
+        study_id
+        diagnosis_classification_system
+        diagnosis_comment
+        tumor_classification
+        toronto_childhood_cancer_staging
+        tumor_grade
+        tumor_stage_clinical_t
+        tumor_stage_clinical_n
+        tumor_stage_clinical_m
+        tumor_spatial_extent
+        diagnosis_basis
+        chemotherapy_agent
+        radiation_therapy_type
+        beam_radiation_type
+        surgery_type
+        other_treatment_type
+        response
+        age_at_response
+        consent_group_id
         cpi_data {
           associated_id
           repository_of_synonym_id
@@ -1918,7 +2026,6 @@ query studyOverview(
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -1973,7 +2080,6 @@ query studyOverview(
         first_event: $first_event,
         cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
         age_at_treatment_end: $age_at_treatment_end,
@@ -2048,7 +2154,6 @@ query diagnosisOverview(
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -2104,7 +2209,6 @@ query diagnosisOverview(
         first_event: $first_event,
         cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
         age_at_treatment_end: $age_at_treatment_end,
@@ -2188,7 +2292,6 @@ export const GET_GENETIC_ANALYSIS_OVERVIEW_QUERY = gql`
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -2244,7 +2347,6 @@ export const GET_GENETIC_ANALYSIS_OVERVIEW_QUERY = gql`
       first_event: $first_event,
       cause_of_death: $cause_of_death,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -2333,7 +2435,6 @@ export const GET_TREATMENT_OVERVIEW_QUERY = gql`query treatmentOverview(
   $first_event: [String],
   $cause_of_death: [String],
   $treatment_type: [String],
-  $treatment_agent: [String],
   $age_at_treatment_start: [Int],
   $age_at_treatment_start_unknownAges: [String],
   $age_at_treatment_end: [Int],
@@ -2400,7 +2501,6 @@ export const GET_TREATMENT_OVERVIEW_QUERY = gql`query treatmentOverview(
     first_event: $first_event,
     cause_of_death: $cause_of_death,
     treatment_type: $treatment_type,
-    treatment_agent: $treatment_agent,
     age_at_treatment_start: $age_at_treatment_start,
     age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
     age_at_treatment_end: $age_at_treatment_end,
@@ -2481,7 +2581,6 @@ export const GET_TREATMENT_RESPONSE_OVERVIEW_QUERY = gql`
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -2537,7 +2636,6 @@ export const GET_TREATMENT_RESPONSE_OVERVIEW_QUERY = gql`
       first_event: $first_event,
       cause_of_death: $cause_of_death,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -2608,7 +2706,6 @@ export const GET_SURVIVAL_OVERVIEW_QUERY = gql`
     $first_event: [String],
     $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -2664,7 +2761,6 @@ export const GET_SURVIVAL_OVERVIEW_QUERY = gql`
       first_event: $first_event,
       cause_of_death: $cause_of_death,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -2709,6 +2805,108 @@ export const GET_SURVIVAL_OVERVIEW_QUERY = gql`
     }
   }
   `;
+
+export const GET_IDC_OVERVIEW_QUERY = gql`
+  query idcOverview(
+    $import_data: [String]
+    $participant_ids: [String]
+    $sex_at_birth: [String]
+    $race: [String]
+    $age_at_diagnosis: [Int]
+    $age_at_diagnosis_unknownAges: [String]
+    $diagnosis_anatomic_site: [String]
+    $disease_phase: [String]
+    $diagnosis: [String]
+    $diagnosis_classification_system: [String]
+    $diagnosis_category: [String]
+    $diagnosis_basis: [String]
+    $last_known_survival_status: [String]
+    $age_at_last_known_survival_status: [Int]
+    $age_at_last_known_survival_status_unknownAges: [String]
+    $first_event: [String]
+    $treatment_type: [String]
+    $age_at_treatment_start: [Int]
+    $age_at_treatment_start_unknownAges: [String]
+    $response_category: [String]
+    $age_at_response: [Int]
+    $age_at_response_unknownAges: [String]
+    $sample_anatomic_site: [String]
+    $participant_age_at_collection: [Int]
+    $participant_age_at_collection_unknownAges: [String]
+    $sample_tumor_status: [String]
+    $tumor_spatial_extent: [String]
+    $data_category: [String]
+    $file_type: [String]
+    $dbgap_accession: [String]
+    $study_name: [String]
+    $study_phase: [String]
+    $library_selection: [String]
+    $library_source_material: [String]
+    $library_source_molecule: [String]
+    $library_strategy: [String]
+    $file_mapping_level: [String]
+    $first: Int
+    $offset: Int
+    $order_by: String
+    $sort_direction: String
+  ) {
+    idcOverview(
+      import_data: $import_data
+      participant_ids: $participant_ids
+      sex_at_birth: $sex_at_birth
+      race: $race
+      age_at_diagnosis: $age_at_diagnosis
+      age_at_diagnosis_unknownAges: $age_at_diagnosis_unknownAges
+      diagnosis_anatomic_site: $diagnosis_anatomic_site
+      disease_phase: $disease_phase
+      diagnosis: $diagnosis
+      diagnosis_classification_system: $diagnosis_classification_system
+      diagnosis_category: $diagnosis_category
+      diagnosis_basis: $diagnosis_basis
+      last_known_survival_status: $last_known_survival_status
+      age_at_last_known_survival_status: $age_at_last_known_survival_status
+      age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges
+      first_event: $first_event
+      treatment_type: $treatment_type
+      age_at_treatment_start: $age_at_treatment_start
+      age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges
+      response_category: $response_category
+      age_at_response: $age_at_response
+      age_at_response_unknownAges: $age_at_response_unknownAges
+      sample_anatomic_site: $sample_anatomic_site
+      participant_age_at_collection: $participant_age_at_collection
+      participant_age_at_collection_unknownAges: $participant_age_at_collection_unknownAges
+      sample_tumor_status: $sample_tumor_status
+      tumor_spatial_extent: $tumor_spatial_extent
+      data_category: $data_category
+      file_type: $file_type
+      dbgap_accession: $dbgap_accession
+      study_name: $study_name
+      study_phase: $study_phase
+      library_selection: $library_selection
+      library_source_material: $library_source_material
+      library_source_molecule: $library_source_molecule
+      library_strategy: $library_strategy
+      file_mapping_level: $file_mapping_level
+      first: $first
+      offset: $offset
+      order_by: $order_by
+      sort_direction: $sort_direction
+    ) {
+      id
+      slim_url
+      study_uid
+      series_uid
+      study_id
+      participant_id
+      sample_id
+      image_modality
+      magnification
+      fixation_embedding_method
+      staining_method
+    }
+  }
+`;
 
 export const GET_ALL_FILEIDS_PARTICIPANTSTAB_FOR_SELECT_ALL = gql`
 query search (
@@ -2777,7 +2975,6 @@ query participantsAddAllToCart(
     $age_at_last_known_survival_status_unknownAges: [String],
     $first_event: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int] ,
     $age_at_treatment_start_unknownAges: [String],
     $age_at_treatment_end: [Int],
@@ -2833,7 +3030,6 @@ query participantsAddAllToCart(
       age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges,
       first_event: $first_event,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -2895,7 +3091,6 @@ export const GET_ALL_FILEIDS_FROM_SAMPLETAB_FOR_ADD_ALL_CART = gql`
       $first_event: [String],
       $cause_of_death: [String],
       $treatment_type: [String],
-      $treatment_agent: [String],
       $age_at_treatment_start: [Int] ,
       $age_at_treatment_start_unknownAges: [String],
       $age_at_treatment_end: [Int],
@@ -2950,7 +3145,6 @@ export const GET_ALL_FILEIDS_FROM_SAMPLETAB_FOR_ADD_ALL_CART = gql`
           cause_of_death: $cause_of_death,
           first_event: $first_event,
           treatment_type: $treatment_type,
-          treatment_agent: $treatment_agent,
           age_at_treatment_start: $age_at_treatment_start,
           age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
           age_at_treatment_end: $age_at_treatment_end,
@@ -3012,7 +3206,6 @@ query fileAddAllToCart(
   $first_event: [String],
   $cause_of_death: [String],
   $treatment_type: [String],
-  $treatment_agent: [String],
   $age_at_treatment_start: [Int] ,
   $age_at_treatment_start_unknownAges: [String],
   $age_at_treatment_end: [Int],
@@ -3068,7 +3261,6 @@ query fileAddAllToCart(
       age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges,
       first_event: $first_event,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -3130,7 +3322,6 @@ query studyAddAllToCart(
   $age_at_last_known_survival_status_unknownAges: [String],
   $first_event: [String],
   $treatment_type: [String],
-  $treatment_agent: [String],
   $age_at_treatment_start: [Int] ,
   $age_at_treatment_start_unknownAges: [String],
   $age_at_treatment_end: [Int],
@@ -3185,7 +3376,6 @@ query studyAddAllToCart(
       age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges,
       first_event: $first_event,
       treatment_type: $treatment_type,
-      treatment_agent: $treatment_agent,
       age_at_treatment_start: $age_at_treatment_start,
       age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
       age_at_treatment_end: $age_at_treatment_end,
@@ -3264,15 +3454,26 @@ query getFilenames(
     $diagnosis_classification_system: [String],
     $diagnosis_category: [String],
     $diagnosis_basis: [String],
+    $alteration: [String],
+    $alteration_type: [String],
+    $fusion_partner_gene: [String],
+    $gene_symbol: [String],
+    $reported_significance: [String],
+    $reported_significance_system: [String],
+    $status: [String],
     $last_known_survival_status: [String],
     $age_at_last_known_survival_status: [Int],
     $age_at_last_known_survival_status_unknownAges: [String],
     $first_event: [String],
+    $cause_of_death: [String],
     $treatment_type: [String],
-    $treatment_agent: [String],
     $age_at_treatment_start: [Int],
     $age_at_treatment_start_unknownAges: [String],
+    $age_at_treatment_end: [Int],
+    $age_at_treatment_end_unknownAges: [String],
+    $response: [String],
     $response_category: [String],
+    $response_system: [String],
     $age_at_response: [Int],
     $age_at_response_unknownAges: [String],
     $sample_anatomic_site: [String],
@@ -3309,15 +3510,26 @@ query getFilenames(
         diagnosis_classification_system: $diagnosis_classification_system,
         diagnosis_category: $diagnosis_category,
         diagnosis_basis: $diagnosis_basis,
+        alteration: $alteration,
+        alteration_type: $alteration_type,
+        fusion_partner_gene: $fusion_partner_gene,
+        gene_symbol: $gene_symbol,
+        reported_significance: $reported_significance,
+        reported_significance_system: $reported_significance_system,
+        status: $status,
         last_known_survival_status: $last_known_survival_status,
         age_at_last_known_survival_status: $age_at_last_known_survival_status,
         age_at_last_known_survival_status_unknownAges: $age_at_last_known_survival_status_unknownAges,
         first_event: $first_event,
+        cause_of_death: $cause_of_death,
         treatment_type: $treatment_type,
-        treatment_agent: $treatment_agent,
         age_at_treatment_start: $age_at_treatment_start,
         age_at_treatment_start_unknownAges: $age_at_treatment_start_unknownAges,
+        age_at_treatment_end: $age_at_treatment_end,
+        age_at_treatment_end_unknownAges: $age_at_treatment_end_unknownAges,
+        response: $response,
         response_category: $response_category,
+        response_system: $response_system,
         age_at_response: $age_at_response,
         age_at_response_unknownAges: $age_at_response_unknownAges,
         sample_anatomic_site: $sample_anatomic_site,
@@ -3374,7 +3586,7 @@ query getFilenames(
 `;
 
 // --------------- Tabs Table configuration --------------
-export const exploreParticipantsTabs = [
+const allExploreParticipantsTabs = [
 {
     name: 'Participants',
     dataField: 'dataParticipant',
@@ -3401,21 +3613,11 @@ export const exploreParticipantsTabs = [
         display: true,
         role: cellTypes.CHECKBOX,
       },
-      // {
-      //   dataField: 'participant_id',
-      //   header: 'Participant ID',
-      //   cellType: cellTypes.LINK,
-      //   linkAttr : {
-      //     rootPath: '/participant',
-      //     pathParams: ['participant_id'],
-      //   },
-      //   display: true,
-      //   tooltipText: 'sort',
-      // },
       {
         dataField: 'participant_id',
         header: 'Participant ID',
         display: true,
+        hideable: false,
         tooltipText: 'sort',
         role: cellTypes.DISPLAY,
       },
@@ -3423,40 +3625,347 @@ export const exploreParticipantsTabs = [
         dataField: 'cpi_data',
         header: 'Available CPI Mapping',
         display: true,
+        hideable: false,
         sortable: false,
         role: cellTypes.DISPLAY,
         cellType: cellTypes.CPI_MAPPING,
         cellStyle: cellStyles.EXCLUDE_FROM_DOWNLOAD,
       },
       {
-        dataField: 'study_id',
-        header: 'Study ID',
-        display: true,
+        dataField: 'race',
+        header: 'Race',
+        display: false,
+        hideable: true,
         tooltipText: 'sort',
         role: cellTypes.DISPLAY,
         cellType: cellTypes.CUSTOM_ELEM,
-        linkAttr: {
-          rootPath: '/studies/',
-        },
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatRaceValue,
       },
       {
         dataField: 'sex_at_birth',
         header: 'Sex at Birth',
         display: true,
+        hideable: true,
         tooltipText: 'sort',
         role: cellTypes.DISPLAY,
-        hideable: true,
       },
       {
-        dataField: 'race',
-        header: 'Race',
+        dataField: 'diagnosis',
+        header: 'Diagnosis',
         display: true,
+        hideable: false,
         tooltipText: 'sort',
         role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'diagnosis_category',
+        header: 'Diagnosis Category',
+        display: true,
         hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'age_at_diagnosis',
+        header: 'Age at Diagnosis (days)',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
         cellType: cellTypes.CUSTOM_ELEM,
         cellStyle: cellStyles.TRANSFORM,
-        dataFormatter: formatRaceValue,
+        dataFormatter: formatDiagnosisAge,
+        valueDelimiter: '; ',
+      },
+      {
+        dataField: 'diagnosis_anatomic_site',
+        header: 'Anatomic Site',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'disease_phase',
+        header: 'Disease Phase',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'last_known_survival_status',
+        header: 'Last Known Survival Status',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'age_at_last_known_survival_status',
+        header: 'Age at Last Known Survival Status',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatAgeValue,
+      },
+      {
+        dataField: 'event_free_survival_status',
+        header: 'Event-Free Survival Status',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'age_at_event_free_survival_status',
+        header: 'Age at Event-Free Survival Status',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatAgeValue,
+      },
+      {
+        dataField: 'first_event',
+        header: 'First Event',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'cause_of_death',
+        header: 'Cause of Death',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'treatment_type',
+        header: 'Treatment Type',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'age_at_treatment_start',
+        header: 'Age at Treatment Start',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatDiagnosisAge,
+        valueDelimiter: '; ',
+      },
+      {
+        dataField: 'age_at_treatment_end',
+        header: 'Age at Treatment End',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatDiagnosisAge,
+        valueDelimiter: '; ',
+      },
+      {
+        dataField: 'dbgap_accession',
+        header: 'dbGaP Accession',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        linkAttr: {
+          rootPath: 'https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=',
+        },
+      },
+      {
+        dataField: 'study_id',
+        header: 'Study ID',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+      },
+      {
+        dataField: 'diagnosis_classification_system',
+        header: 'Diagnosis Classification System',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'diagnosis_comment',
+        header: 'Diagnosis Comment',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_classification',
+        header: 'Tumor Classification',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'toronto_childhood_cancer_staging',
+        header: 'Toronto Childhood Cancer Staging',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_grade',
+        header: 'Tumor Grade',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_stage_clinical_t',
+        header: 'Tumor Stage Clinical T',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_stage_clinical_n',
+        header: 'Tumor Stage Clinical N',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_stage_clinical_m',
+        header: 'Tumor Stage Clinical M',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'tumor_spatial_extent',
+        header: 'Tumor Spatial Extent',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'diagnosis_basis',
+        header: 'Diagnosis Basis',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'chemotherapy_agent',
+        header: 'Chemotherapy Treatment Agent',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'radiation_therapy_type',
+        header: 'Radiation Therapy Type',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'beam_radiation_type',
+        header: 'Beam Radiation Type',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'surgery_type',
+        header: 'Surgery Type',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'other_treatment_type',
+        header: 'Other Treatment Type',
+        display: false,
+        hideable: false,
+        downloadOnly: true,
+        tooltipText: 'sort',
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'response',
+        header: 'Response',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        ...diagnosisListCell,
+      },
+      {
+        dataField: 'age_at_response',
+        header: 'Age at Response',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.TRANSFORM,
+        dataFormatter: formatAgeValue,
+      },
+      {
+        dataField: 'consent_group_id',
+        header: 'Consent Group',
+        display: false,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
       },
     ],
     id: 'participant_tab',
@@ -4522,7 +5031,7 @@ export const exploreParticipantsTabs = [
     tableID: 'sample_tab_table',
     tabIndex: '7',
     tableDownloadCSV: customSamplesTabDownloadCSV,
-    downloadFileName: 'CCDI Hub Samples Download',
+    downloadFileName: 'CCDI Samples Download',
     tableMsg: {
       noMatch: 'No Matching Records Found',
     },
@@ -4533,6 +5042,37 @@ export const exploreParticipantsTabs = [
     addSelectedFilesQuery: GET_ALL_FILEIDS_SAMPLESTAB_FOR_SELECT_ALL,
   }
 ];
+
+
+/** Participant explore tables removed from the UI.
+ * Kept for property inventory / future consolidation into the Participants table.
+ * Do not add these back to exploreParticipantsTabs without an explicit product decision.
+ */
+export const DEFERRED_EXPLORE_PARTICIPANT_TAB_NAMES = [
+  'Diagnosis',
+  'Treatments',
+  'Treatment Responses',
+  'Survival',
+];
+
+export const deferredExploreParticipantsTabs = allExploreParticipantsTabs.filter((tab) => (
+  DEFERRED_EXPLORE_PARTICIPANT_TAB_NAMES.includes(tab.name)
+));
+
+/** Flat dataField inventory from deferred tables (for future Participants consolidation). */
+export const deferredExploreParticipantTableProperties = deferredExploreParticipantsTabs.reduce(
+  (acc, tab) => {
+    acc[tab.name] = (tab.columns || [])
+      .map((column) => column.dataField)
+      .filter(Boolean);
+    return acc;
+  },
+  {},
+);
+
+export const exploreParticipantsTabs = allExploreParticipantsTabs.filter((tab) => (
+  !DEFERRED_EXPLORE_PARTICIPANT_TAB_NAMES.includes(tab.name)
+));
 
 export const exploreFilesTabs = [
   {
@@ -4639,7 +5179,7 @@ export const exploreFilesTabs = [
         display: true,
         tooltipText: 'sort',
         cellType: cellTypes.CUSTOM_ELEM,
-        cellStyle: cellStyles.TRANSFORM,
+        cellStyle: cellStyles.MODAL,
         dataFormatter: formatAgeValue,
         role: cellTypes.DISPLAY,
       },
@@ -4805,7 +5345,7 @@ export const exploreFilesTabs = [
     tabIndex: '8',
     selectableRows: true,
     tableDownloadCSV: customFilesTabDownloadCSV,
-    downloadFileName: 'CCDI Hub Files Download',
+    downloadFileName: 'CCDI Files Download',
     tableMsg: {
       noMatch: 'No Matching Records Found',
     },
@@ -4815,4 +5355,142 @@ export const exploreFilesTabs = [
     addAllFileQuery: GET_ALL_FILEIDS_FROM_FILESTAB_FOR_ADD_ALL_CART,
     addSelectedFilesQuery: GET_ALL_FILEIDS_FILESTAB_FOR_SELECT_ALL,
   },
+  {
+    name: 'Imaging Data',
+    dataField: 'dataIDC',
+    api: GET_IDC_OVERVIEW_QUERY,
+    count: 'numberOfIDC',
+    fileCount: 'filesIDCCount',
+    paginationAPIField: 'idcOverview',
+    dataKey: 'id',
+    // defaultSortField: 'study_uid',
+    defaultSortDirection: 'asc',
+    toolTipText: "Count of Imaging Data Record",
+    tableID: 'imaging_data_tab_table',
+    extendedViewConfig: {
+      pagination: true,
+      manageViewColumns: {
+        title: 'Displayed Columns',
+      },
+    },
+    saveButtonDefaultStyle: {
+      color: '#fff',
+      backgroundColor: '#00AEEF',
+      opacity: '1',
+      border: '0px',
+      cursor: 'pointer',
+    },
+    DeactiveSaveButtonDefaultStyle: {
+      opacity: '0.3',
+      cursor: 'auto',
+    },
+    ActiveSaveButtonDefaultStyle: {
+      cursor: 'pointer',
+      opacity: 'unset',
+      border: 'unset',
+    },
+
+    columns: [
+      {
+        dataField: 'study_id',
+        header: 'Study ID',
+        display: true,
+        hideable: false,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        linkAttr: {
+          rootPath: '/studies/',
+        },
+      },
+      {
+        dataField: 'participant_id',
+        header: 'Participant ID',
+        display: true,
+        hideable: false,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'sample_id',
+        header: 'Sample ID',
+        display: true,
+        hideable: false,
+        tooltipText: 'sort',
+        cellType: cellTypes.CUSTOM_ELEM,
+        cellStyle: cellStyles.MODAL,
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'slim_url',
+        header: 'IDC Histopathology Viewer',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+        cellType: cellTypes.CUSTOM_ELEM,
+        linkAttr: {
+          linkText: 'View Pathology Study/Series',
+          linkField: 'slim_url',
+          target: '_blank',
+        },
+      },
+      {
+        dataField: 'image_modality',
+        header: 'Image Modality',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'staining_method',
+        header: 'Staining Method',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'fixation_embedding_method',
+        header: 'Fixation/Embedding Method',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'magnification',
+        header: 'Magnification',
+        display: true,
+        hideable: true,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'study_uid',
+        header: 'Study UID',
+        display: true,
+        hideable: false,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+      {
+        dataField: 'series_uid',
+        header: 'Series UID',
+        display: true,
+        hideable: false,
+        tooltipText: 'sort',
+        role: cellTypes.DISPLAY,
+      },
+    ],
+    id: '_tab',
+    tableID: 'imaging_data_tab_table',
+    tabIndex: '9',
+    tableDownloadCSV: customImagingDataTabDownloadCSV,
+    downloadFileName: 'CCDI Imaging Data Download',
+    tableMsg: {
+      noMatch: 'No Matching Records Found',
+    },
+  }
 ];

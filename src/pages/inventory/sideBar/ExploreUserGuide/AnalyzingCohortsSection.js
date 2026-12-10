@@ -1,7 +1,7 @@
 import React from 'react';
-import figure13 from '../../../../assets/explore/Figure13.jpg';
-import figure14 from '../../../../assets/explore/Figure14.jpg';
-import figure15 from '../../../../assets/explore/Figure15.jpg';
+import figure13 from '../../../../assets/explore/Figure13.webp';
+import figure14 from '../../../../assets/explore/Figure14.webp';
+import figure15 from '../../../../assets/explore/Figure15.webp';
 
 const AnalyzingCohortsSection = ({ classes }) => (
   <div>

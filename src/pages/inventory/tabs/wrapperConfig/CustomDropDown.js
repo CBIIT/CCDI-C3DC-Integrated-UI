@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { onAddParticipantsToCohort } from '../../../../components/CohortSelectorState/store/action';
 import { onCreateNewCohort } from '../../../../components/CohortSelectorState/store/action';
 import { CohortStateContext } from '../../../../components/CohortSelectorState/CohortStateContext';
+import { COHORT_LIMIT_MESSAGE, COHORT_LIMIT_TOAST_OPTIONS, hasReachedCohortLimit } from '../../../../components/CohortSelectorState/cohortLimit';
 import { CohortModalContext } from '../../../../components/CohortModal/CohortModalContext';
 import { useGlobal } from '../../../../components/Global/GlobalProvider';
 import client from "../../../../utils/graphqlClient"
@@ -277,7 +278,7 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
     }
 
   };
-  const { dispatch } = useContext(CohortStateContext);
+  const { dispatch, state } = useContext(CohortStateContext);
   const { context } = tableContext;
   const {
     hiddenSelectedRows = [],
@@ -316,7 +317,7 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
       if (value === "all participants") {
         const activeFilters = {
           ...getFilters(filterState),
-          participant_id: [
+          participant_ids: [
             ...(localFindUpload || []).map((obj) => obj.participant_id),
             ...(localFindAutocomplete || []).map((obj) => obj.title),
           ],
@@ -347,7 +348,7 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
 
         const activeFilters = {
           ...getFilters(filterState),
-          participant_id: [
+          participant_ids: [
             ...(localFindUpload || []).map((obj) => obj.participant_id),
             ...(localFindAutocomplete || []).map((obj) => obj.title),
           ],
@@ -363,6 +364,10 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
       }
 
       let participantCount = null;
+      if (hasReachedCohortLimit(state)) {
+        Notification.show(COHORT_LIMIT_MESSAGE, 5000, COHORT_LIMIT_TOAST_OPTIONS);
+        return;
+      }
       clearSelection();
       dispatch(onCreateNewCohort(
         "",
@@ -372,7 +377,11 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
           participantCount = count;
         },
         (error) => {
-        setWarningMessage(error.toString().replace("Error:",""));
+          if (error && error.message === COHORT_LIMIT_MESSAGE) {
+            Notification.show(COHORT_LIMIT_MESSAGE, 5000, COHORT_LIMIT_TOAST_OPTIONS);
+            return;
+          }
+          setWarningMessage(error.toString().replace("Error:",""));
         }
       ));
 
@@ -393,19 +402,26 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
     }
   };
 
-  const onExistingOptionSelect = (option,isDisabled,totalRowCount) =>{
-    if(option === "all participants" && totalRowCount>4000){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
-    }if(option === "all participants" && exceedLimitAllParticipant){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
+  const onExistingOptionSelect = (option, isDisabled, totalRowCount) => {
+    if (option === "all participants" && totalRowCount > 4000) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
     }
-
-    if(option === "selected participants" && isDisabled){
-      setShowPopupMessage("You are not allowed to add more than 4000 participants in a single cohort");
+    if (option === "all participants" && exceedLimitAllParticipant) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
     }
-    if(!isDisabled){
-      handleSelect(option);    }
-  }
+    if (option === "selected participants" && exceedLimitSelectedParticipant) {
+      setShowPopupMessage(
+        "You are not allowed to add more than 4000 participants in a single cohort",
+      );
+    }
+    if (!isDisabled) {
+      handleSelect(option);
+    }
+  };
   
   const dropDownListRef = useRef(null);
 
@@ -442,8 +458,13 @@ const CustomDropDownComponent = ({ options, label, isHidden, backgroundColor, ty
   }
 
   const getExistingCohortDropDownItem = (index,option,hiddenSelectedRows,totalRowCount) => {
-    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length ===0 || exceedLimitAllParticipant;
+    const isAllParticipantDisabled = totalRowCount > 4000 || checkedItems.length === 0 || exceedLimitAllParticipant;
     const isSelectedParticipantDisabled = hiddenSelectedRows.length === 0 || checkedItems.length === 0 || exceedLimitSelectedParticipant;
+    if (option === "Selected Participants" && checkedItems.length === 0) {
+      return (
+        <DropdownItem key={index}  isDisabled={true}  onClick={()=>{setShowPopupMessage("Please Select a cohort from the list")}}>{option}</DropdownItem>
+      )
+    }
     if (option === "Selected Participants") {
       return (
         <DropdownItem key={index}  isDisabled={isSelectedParticipantDisabled}  onClick={()=>{onExistingOptionSelect(option.toLowerCase(),isSelectedParticipantDisabled, totalRowCount)}}>{option}</DropdownItem>
