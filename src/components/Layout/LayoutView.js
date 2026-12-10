@@ -17,6 +17,7 @@ import StudiesDetail from "../../pages/studyDetail/studyDetailController";
 import OverlayWindow from '../OverlayWindow/OverlayWindow';
 import CohortAnalyzerController  from "../../pages/CohortAnalyzer/controllers/CohortAnalyzerController";
 import ReleaseNotePageController from '../../pages/releaseNotePage/releaseNotePageController';
+import UserGuidePageController from '../../pages/userGuidePage/userGuidePageController';
 
 const Layout = () => {
     return (
@@ -31,6 +32,7 @@ const Layout = () => {
           <Route path="/data-model" element={<DataModelNavigator />} />
           <Route path="/release-notes-pdf" element={<PdfReader />} />
           <Route path="/release-notes" element={<ReleaseNotePageController />} />
+          <Route path="/user-guide-page" element={<UserGuidePageController />} />
           <Route path="/user-guide" element={<PdfReader />} />
           <Route path="/sitesearch" element={<Search />} />
           <Route

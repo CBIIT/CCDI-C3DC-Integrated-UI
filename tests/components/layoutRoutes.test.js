@@ -14,6 +14,9 @@ jest.mock('../../src/pages/pdfReader/pdfReader', () => () => <div>PDF Reader Pag
 jest.mock('../../src/pages/releaseNotePage/releaseNotePageController', () => () => (
   <div>Release Notes Page</div>
 ));
+jest.mock('../../src/pages/userGuidePage/userGuidePageController', () => () => (
+  <div>User Guide Page</div>
+));
 jest.mock('../../src/pages/dmn/DataModelNavigator', () => () => <div>Data Model Page</div>);
 jest.mock('../../src/pages/error/Error', () => () => <div>Error Page</div>);
 jest.mock('../../src/pages/globalSearch/searchController', () => () => <div>Search Page</div>);
@@ -53,6 +56,7 @@ describe('Layout routes', () => {
       ['/data-model', 'Data Model Page'],
       ['/release-notes', 'Release Notes Page'],
       ['/release-notes-pdf', 'PDF Reader Page'],
+      ['/user-guide-page', 'User Guide Page'],
       ['/user-guide', 'PDF Reader Page'],
       ['/sitesearch?keyword=aml', 'Search Page'],
       ['/exploreParticipants', 'Inventory Page'],
