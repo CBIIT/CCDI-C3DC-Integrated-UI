@@ -67,6 +67,8 @@ const Nav = styled.nav`
   box-sizing: border-box;
   width: 267px;
   min-width: 267px;
+  max-height: 1024px;
+  overflow-y: auto;
   margin-right: 28px;
   color: #477C90;
 
@@ -77,6 +79,16 @@ const Nav = styled.nav`
     line-height: 20px;
     letter-spacing: 0.02em;
     margin-bottom: 20px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  ul ul {
+    padding-left: 16px;
   }
 
   .navTopicItem,
@@ -101,9 +113,15 @@ const Nav = styled.nav`
     font-weight: 600;
   }
 
+  ul ul button {
+    margin-bottom: 12px;
+  }
+
   @media (max-width: 767px) {
     width: 100%;
     min-width: 0;
+    max-height: none;
+    overflow: visible;
     margin-right: 0;
     margin-bottom: 24px;
   }
@@ -116,21 +134,6 @@ const Content = styled.div`
   height: 1024px;
   overflow: auto;
   padding: 0 24px 32px 8px;
-
-  &::-webkit-scrollbar {
-    width: 7px;
-    border-width: 0 1px 1px 1px;
-    border-style: solid;
-    border-color: #B0B0B0;
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: #CECECE;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: #2D83B1;
-  }
 
   .contentHeader {
     display: flex;
@@ -157,6 +160,11 @@ const Content = styled.div`
     letter-spacing: -0.02em;
     margin: 20px 0;
     color: #007A85;
+  }
+
+  .sectionTitle,
+  .sectionSubTitle {
+    scroll-margin-top: ${SECTION_SCROLL_OFFSET_PX}px;
   }
 
   .contentContainer {
@@ -196,6 +204,15 @@ const Content = styled.div`
     letter-spacing: -0.02em;
     margin: 8px 0 20px;
     color: #007A85;
+  }
+
+  .contentContainer h4.sectionSubTitle {
+    font-size: 19px;
+    line-height: 23px;
+  }
+
+  .contentContainer pre {
+    overflow-x: auto;
   }
 
   .contentContainer .figureContainer {
@@ -274,22 +291,38 @@ const ViewPdf = styled.button`
   }
 `;
 
-const UserGuidePageView = ({ pageTitle, sections }) => {
+const TopicList = ({ topics, selectedId, onSelect }) => (
+  <ul>
+    {topics.map(({ id, title, children }) => (
+      <li key={id}>
+        <button
+          type="button"
+          className={selectedId === id ? 'navTopicItemSelected' : 'navTopicItem'}
+          aria-current={selectedId === id ? 'location' : undefined}
+          onClick={() => onSelect(id)}
+        >
+          {title}
+        </button>
+        {children.length > 0 && (
+          <TopicList topics={children} selectedId={selectedId} onSelect={onSelect} />
+        )}
+      </li>
+    ))}
+  </ul>
+);
+
+const UserGuidePageView = ({ pageTitle, sections, topics }) => {
   const [selectedId, setSelectedId] = useState('');
 
   const handleViewPDF = () => {
     window.open('/user-guide.pdf', '_blank');
   };
 
-  const handleNavClick = (section) => {
-    setSelectedId(section.id);
-    const contentElement = document.getElementById('UserGuideContentSection');
-    const element = document.getElementById(section.id);
-    if (contentElement && element) {
-      contentElement.scrollTo({
-        top: element.offsetTop - SECTION_SCROLL_OFFSET_PX,
-        behavior: 'smooth',
-      });
+  const handleNavClick = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      setSelectedId(id);
+      element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -301,17 +334,7 @@ const UserGuidePageView = ({ pageTitle, sections }) => {
       <div className="guideContext">
         <Nav aria-label="User guide topics">
           <div className="navTitle">USER GUIDE TOPICS</div>
-          {sections.map((section) => (
-            <button
-              key={section.id}
-              type="button"
-              className={selectedId === section.id ? 'navTopicItemSelected' : 'navTopicItem'}
-              aria-current={selectedId === section.id ? 'true' : undefined}
-              onClick={() => handleNavClick(section)}
-            >
-              {section.title}
-            </button>
-          ))}
+          <TopicList topics={topics} selectedId={selectedId} onSelect={handleNavClick} />
         </Nav>
         <Content id="UserGuideContentSection">
           <div className="contentHeader">

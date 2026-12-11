@@ -10,7 +10,7 @@ const FullGuideSection = ({ classes }) => (
         To learn more about the C3DC Explore Dashboard and accessing harmonized
         clinical data, please see the complete{" "}
         <a
-          href="/user-guide.pdf"
+          href="/user-guide"
           className={classes.link}
           target="_blank"
           rel="noopener noreferrer"

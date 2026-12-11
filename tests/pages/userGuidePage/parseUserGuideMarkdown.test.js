@@ -1,3 +1,7 @@
+import React from 'react';
+import { fireEvent, render } from '@testing-library/react';
+import UserGuidePageView from '../../../src/pages/userGuidePage/userGuidePageView';
+
 jest.mock('../../../src/utils/env', () => ({ REACT_APP_STATIC_CONTENT_URL: 'https://example.test/static' }));
 
 const { parseUserGuideMarkdown, USER_GUIDE_MD_URL } = require('../../../src/pages/userGuidePage/parseUserGuideMarkdown');
@@ -81,5 +85,51 @@ describe('parseUserGuideMarkdown', () => {
     expect(finding.querySelectorAll('ol > li')).toHaveLength(4);
     expect(finding.innerHTML).toContain('&gt; 20');
     expect(finding.innerHTML).not.toContain('finding-participants');
+  });
+
+  it('uses three levels of Markdown topics to navigate the guide starting at the introduction', () => {
+    const updatedGuide = [
+      '# Childhood Cancer Clinical Data Commons (C3DC) User Guide',
+      '12/10/2026',
+      '## Version History',
+      'Release information',
+      '## Table of Contents',
+      '- [Introduction and Overview](#introduction-and-overview)',
+      '- [Appendix C](#appendix-c-the-cancer-genomics-cloud-cgc)',
+      '  - [Downloading files from the CGC](#downloading-files-from-the-cgc)',
+      '    - [1. Download Files Using the CGC Web Interface](#1-download-files-using-the-cgc-web-interface)',
+      '## Introduction and Overview',
+      'See the [CGC download methods](#downloading-files-from-the-cgc).',
+      '## Appendix C: The Cancer Genomics Cloud (CGC)',
+      '### Downloading files from the CGC',
+      '#### 1. Download Files Using the CGC Web Interface',
+      '```sh',
+      'example <filename>',
+      '```',
+    ].join('\n');
+
+    const { container, getByRole } = render(<UserGuidePageView {...parseUserGuideMarkdown(updatedGuide)} />);
+    const navigation = getByRole('navigation', { name: 'User guide topics' });
+    const nestedButton = navigation.querySelector('ul > li > ul > li > ul > li > button');
+    const content = container.querySelector('#UserGuideContentSection');
+    const target = getByRole('heading', { level: 4 });
+
+    expect(Array.from(navigation.querySelectorAll('button'), (button) => button.textContent)).toEqual([
+      'Introduction and Overview',
+      'Appendix C',
+      'Downloading files from the CGC',
+      '1. Download Files Using the CGC Web Interface',
+    ]);
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('Childhood Cancer Clinical Data Commons (C3DC) User Guide');
+    expect(content.querySelector('h2').textContent).toBe('Introduction and Overview');
+    expect(content.textContent).not.toMatch(/Version History|Release information|Table of Contents|12\/10\/2026/);
+    expect(content.querySelector('a').getAttribute('href')).toBe('#downloading-files-from-the-cgc');
+    expect(target.id).toBe('1-download-files-using-the-cgc-web-interface');
+    expect(content.querySelector('pre > code').textContent).toBe('example <filename>');
+
+    target.scrollIntoView = jest.fn();
+    fireEvent.click(nestedButton);
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
+    expect(nestedButton.getAttribute('aria-current')).toBe('location');
   });
 });

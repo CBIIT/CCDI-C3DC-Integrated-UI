@@ -20,6 +20,7 @@ jest.mock('../src/pages/cart/cartController', () => () => <div>Cart Page</div>);
 jest.mock('../src/pages/studies/studiesView', () => () => <div>Studies Page</div>);
 jest.mock('../src/pages/studyDetail/studyDetailController', () => () => <div>Study Detail Page</div>);
 jest.mock('../src/pages/CohortAnalyzer/controllers/CohortAnalyzerController', () => () => <div>Cohort Analyzer Page</div>);
+jest.mock('../src/pages/userGuidePage/userGuidePageController', () => () => <div>User Guide Page</div>);
 
 describe('About menu and announcements route', () => {
   it('keeps only About, Release Notes, and User Guide in About submenu', () => {
@@ -63,6 +64,15 @@ describe('About menu and announcements route', () => {
   it('keeps /user-guide accessible', () => {
     render(
       <MemoryRouter initialEntries={['/user-guide']}>
+        <Layout />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('User Guide Page')).toBeInTheDocument();
+  });
+
+  it('keeps /user-guide-pdf accessible', () => {
+    render(
+      <MemoryRouter initialEntries={['/user-guide-pdf']}>
         <Layout />
       </MemoryRouter>,
     );

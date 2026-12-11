@@ -32,8 +32,9 @@ const Layout = () => {
           <Route path="/data-model" element={<DataModelNavigator />} />
           <Route path="/release-notes-pdf" element={<PdfReader />} />
           <Route path="/release-notes" element={<ReleaseNotePageController />} />
-          <Route path="/user-guide-page" element={<UserGuidePageController />} />
-          <Route path="/user-guide" element={<PdfReader />} />
+          <Route path="/user-guide" element={<UserGuidePageController />} />
+          <Route path="/user-guide-pdf" element={<PdfReader />} />
+          <Route path="/user-guide-page" element={<Navigate to="/user-guide" replace />} />
           <Route path="/sitesearch" element={<Search />} />
           <Route
             path="/explore"

@@ -6,11 +6,11 @@ import { linkStyles } from '../../../../../src/pages/cart/customComponent/userGu
 
 describe('cart LinkButton', () => {
   describe('Rendering', () => {
-    it('should open the user guide PDF in a new tab', () => {
+    it('should open the user guide page in a new tab', () => {
       render(<LinkButton />);
 
       const link = screen.getByRole('link', { name: /USER GUIDE/i });
-      expect(link).toHaveAttribute('href', '/user-guide.pdf');
+      expect(link).toHaveAttribute('href', '/user-guide');
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });

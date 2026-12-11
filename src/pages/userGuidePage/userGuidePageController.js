@@ -15,7 +15,7 @@ const UserGuidePageController = () => {
         }
       } catch (fetchError) {
         if (!cancelled) {
-          setGuide(fetchError ? { pageTitle: '', sections: [] } : null);
+          setGuide(fetchError ? { pageTitle: '', sections: [], topics: [] } : null);
         }
       }
     };
@@ -26,7 +26,9 @@ const UserGuidePageController = () => {
   }, []);
 
   if (guide && guide.sections && guide.sections.length > 0) {
-    return <UserGuidePageView pageTitle={guide.pageTitle} sections={guide.sections} />;
+    return (
+      <UserGuidePageView pageTitle={guide.pageTitle} sections={guide.sections} topics={guide.topics} />
+    );
   }
   return <div />;
 };

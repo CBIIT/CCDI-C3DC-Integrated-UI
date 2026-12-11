@@ -1,11 +1,23 @@
 /**
- * Parses userGuideData.md into a page title and topic sections for the user guide page.
+ * Parses userGuideData.md into the page title, guide sections, and topic navigation.
  */
 
 import axios from 'axios';
 import env from '../../utils/env';
 
 export const USER_GUIDE_MD_URL = `${env.REACT_APP_STATIC_CONTENT_URL}/userGuideData.md`;
+
+const SECTION_HEADING = /^##\s+(.+)$/;
+const CODE_FENCE = /^(\s*)(`{3,})(.*)$/;
+const LIST_ITEM = /^(\s*)([-*]|\d+\.)\s+(.+)$/;
+const TOPIC_LINK = /^\s*[-*+]\s+\[([^\]]+)\]\(#([^\s)]+)\)\s*$/;
+const IMAGE = /^!\[([^\]]*)\]\(([^)]+)\)$/;
+const CAPTION = /^\*\*(Figure\s+[A-Z]?\d+:)\*\*(?:\s+(.*))?$/;
+const SUBHEADING = /^(#{3,6})\s+(.+)$/;
+
+const CONTENT_START = 'Introduction and Overview';
+const SKIP_SECTIONS = new Set(['Version History', 'Table of Contents']);
+const EMPTY_GUIDE = { pageTitle: '', sections: [], topics: [] };
 
 function escapeHtml(str) {
   return String(str)
@@ -15,29 +27,34 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function linkHtml(label, href) {
+  const attrs = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+  return `<a href="${escapeHtml(href)}"${attrs}>${formatInline(label)}</a>`;
+}
+
 function formatInline(text) {
   const input = String(text);
+  const token = /\\([_*>[\]])|\[([^\]]+)\]\(([^)]+)\)|\*\*[^*]+\*\*|\*[^*]+\*/g;
   const parts = [];
-  const token = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
   let last = 0;
   let match = token.exec(input);
+
   while (match) {
+    const [found, escaped, label, href] = match;
     parts.push(escapeHtml(input.slice(last, match.index)));
-    const found = match[0];
-    if (found.startsWith('**')) {
+    if (escaped) {
+      parts.push(escapeHtml(escaped));
+    } else if (href) {
+      parts.push(linkHtml(label, href));
+    } else if (found.startsWith('**')) {
       parts.push(`<strong>${escapeHtml(found.slice(2, -2))}</strong>`);
-    } else if (found.startsWith('*')) {
-      parts.push(`<i>${escapeHtml(found.slice(1, -1))}</i>`);
     } else {
-      const link = found.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-      const href = link[2];
-      const external = /^https?:/i.test(href);
-      const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-      parts.push(`<a href="${escapeHtml(href)}"${attrs}>${escapeHtml(link[1])}</a>`);
+      parts.push(`<i>${escapeHtml(found.slice(1, -1))}</i>`);
     }
     last = match.index + found.length;
     match = token.exec(input);
   }
+
   parts.push(escapeHtml(input.slice(last)));
   return parts.join('');
 }
@@ -46,36 +63,26 @@ function imageHtml(alt, src) {
   return `<div class="figureContainer"><img class="figureImage" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" /></div>`;
 }
 
-function captionHtml(trimmed) {
-  const match = trimmed.match(/^\*\*(Figure\s+\d+:)\*\*(?:\s+(.*))?$/);
-  if (!match) {
-    return '';
-  }
-  const rest = match[2] ? ` ${formatInline(match[2])}` : '';
-  return `<div class="figureText"><strong>${match[1]}</strong>${rest}</div>`;
-}
-
-function matchImage(trimmed) {
-  const match = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-  if (!match) {
-    return null;
-  }
-  return { alt: match[1], src: match[2] };
-}
-
-function blockHtml(trimmed) {
-  const image = matchImage(trimmed);
+function blockHtml(trimmed, headingIds) {
+  const image = trimmed.match(IMAGE);
   if (image) {
-    return imageHtml(image.alt, image.src);
+    return imageHtml(image[1], image[2]);
   }
-  const caption = captionHtml(trimmed);
+
+  const caption = trimmed.match(CAPTION);
   if (caption) {
-    return caption;
+    const rest = caption[2] ? ` ${formatInline(caption[2])}` : '';
+    return `<div class="figureText"><strong>${caption[1]}</strong>${rest}</div>`;
   }
-  const heading = trimmed.match(/^###\s+(.+)$/);
-  if (heading && !trimmed.startsWith('####')) {
-    return `<h3 class="sectionSubTitle">${formatInline(heading[1])}</h3>`;
+
+  const heading = trimmed.match(SUBHEADING);
+  if (heading) {
+    const [, marker, title] = heading;
+    const id = slugify(title);
+    headingIds.add(id);
+    return `<h${marker.length} id="${id}" class="sectionSubTitle">${formatInline(title)}</h${marker.length}>`;
   }
+
   return `<p>${formatInline(trimmed)}</p>`;
 }
 
@@ -88,83 +95,147 @@ function renderItems(items) {
   if (!items.length) {
     return '';
   }
-  const tag = items[0].type === 'ol' ? 'ol' : 'ul';
-  return `<${tag}>${items.map((item) => {
-    const nested = item.children.length ? renderItems(item.children) : '';
-    return `<li>${item.text}${nested}${item.extras.join('')}</li>`;
-  }).join('')}</${tag}>`;
+  const tag = items[0].type;
+  const body = items.map((item) => {
+    const inner = item.blocks.map((block) => (
+      block.kind === 'list' ? renderItems(block.items) : block.html
+    )).join('');
+    return `<li>${item.text}${inner}</li>`;
+  }).join('');
+  return `<${tag}>${body}</${tag}>`;
 }
 
-function bodyToHtml(markdown) {
-  const lines = String(markdown).split('\n');
-  const parts = [];
-  let listItems = [];
-  let listStack = [];
+function flushList(state) {
+  if (state.listItems.length) {
+    state.parts.push(renderItems(state.listItems));
+  }
+  state.listItems = [];
+  state.listStack = [];
+}
 
-  const flushList = () => {
-    if (listItems.length) {
-      parts.push(renderItems(listItems));
+function placeBlock(state, rawLine, html) {
+  const indent = leadingIndent(rawLine);
+  if (state.listItems.length) {
+    while (state.listStack.length && state.listStack[state.listStack.length - 1].indent >= indent) {
+      state.listStack.pop();
     }
-    listItems = [];
-    listStack = [];
+    if (state.listStack.length) {
+      state.listStack[state.listStack.length - 1].item.blocks.push({ kind: 'html', html });
+      return;
+    }
+    flushList(state);
+  }
+  state.parts.push(html);
+}
+
+function addListItem(state, match) {
+  const indent = match[1].replace(/\t/g, '  ').length;
+  const marker = match[2];
+  const item = {
+    type: marker === '-' || marker === '*' ? 'ul' : 'ol',
+    text: formatInline(match[3]),
+    blocks: [],
   };
 
-  const placeBlock = (rawLine, html) => {
-    const indent = leadingIndent(rawLine);
-    if (listItems.length) {
-      while (listStack.length && listStack[listStack.length - 1].indent >= indent) {
-        listStack.pop();
-      }
-      if (listStack.length) {
-        listStack[listStack.length - 1].item.extras.push(html);
-        return;
-      }
-      flushList();
+  while (state.listStack.length && state.listStack[state.listStack.length - 1].indent >= indent) {
+    state.listStack.pop();
+  }
+  if (!state.listStack.length && state.listItems.length && state.listItems[0].type !== item.type) {
+    flushList(state);
+  }
+
+  const parent = state.listStack[state.listStack.length - 1];
+  if (parent) {
+    const { blocks } = parent.item;
+    const last = blocks[blocks.length - 1];
+    if (last && last.kind === 'list' && last.items[0].type === item.type) {
+      last.items.push(item);
+    } else {
+      blocks.push({ kind: 'list', items: [item] });
     }
-    parts.push(html);
+  } else {
+    state.listItems.push(item);
+  }
+  state.listStack.push({ indent, item });
+}
+
+function readFence(line) {
+  const match = line.match(CODE_FENCE);
+  if (!match) {
+    return null;
+  }
+  const [, indent, marker, info] = match;
+  return { indent, marker, info };
+}
+
+function closesFence(fence, openMarker) {
+  return fence && fence.marker.startsWith(openMarker) && !fence.info.trim();
+}
+
+function flushCode(state) {
+  const html = `<pre><code>${escapeHtml(state.code.lines.join('\n'))}</code></pre>`;
+  placeBlock(state, state.code.firstLine, html);
+  state.code = null;
+}
+
+function openCode(state, rawLine, fence) {
+  state.code = {
+    marker: fence.marker,
+    indent: new RegExp(`^[ \\t]{0,${fence.indent.length}}`),
+    firstLine: rawLine,
+    lines: [],
+  };
+}
+
+function appendCodeLine(state, rawLine, fence) {
+  if (closesFence(fence, state.code.marker)) {
+    flushCode(state);
+    return;
+  }
+  state.code.lines.push(rawLine.replace(state.code.indent, ''));
+}
+
+function bodyToHtml(lines, headingIds) {
+  const state = {
+    parts: [],
+    listItems: [],
+    listStack: [],
+    code: null,
   };
 
   lines.forEach((rawLine) => {
+    const fence = readFence(rawLine);
+    if (state.code) {
+      appendCodeLine(state, rawLine, fence);
+      return;
+    }
+    if (fence) {
+      openCode(state, rawLine, fence);
+      return;
+    }
+
     const trimmed = rawLine.trim();
-    if (!trimmed || trimmed.startsWith('|')) {
-      if (trimmed.startsWith('|')) {
-        flushList();
-      }
+    if (!trimmed) {
+      return;
+    }
+    if (trimmed.startsWith('|')) {
+      flushList(state);
       return;
     }
 
-    const listMatch = rawLine.match(/^(\s*)([-*]|\d+\.)\s+(.+)$/);
+    const listMatch = rawLine.match(LIST_ITEM);
     if (listMatch) {
-      const indent = listMatch[1].replace(/\t/g, '  ').length;
-      const marker = listMatch[2];
-      const type = marker === '-' || marker === '*' ? 'ul' : 'ol';
-      const item = {
-        type,
-        text: formatInline(listMatch[3]),
-        children: [],
-        extras: [],
-      };
-
-      while (listStack.length && listStack[listStack.length - 1].indent >= indent) {
-        listStack.pop();
-      }
-      if (!listStack.length && listItems.length && listItems[0].type !== type) {
-        flushList();
-      }
-      if (listStack.length) {
-        listStack[listStack.length - 1].item.children.push(item);
-      } else {
-        listItems.push(item);
-      }
-      listStack.push({ indent, item });
+      addListItem(state, listMatch);
       return;
     }
-
-    placeBlock(rawLine, blockHtml(trimmed));
+    placeBlock(state, rawLine, blockHtml(trimmed, headingIds));
   });
 
-  flushList();
-  return parts.join('');
+  if (state.code) {
+    flushCode(state);
+  }
+  flushList(state);
+  return state.parts.join('');
 }
 
 function parseMarkdownTable(tableLines) {
@@ -186,58 +257,99 @@ function slugify(title) {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function parseSection(block) {
-  const lines = block.split('\n');
-  const heading = lines[0].trim();
-  if (!heading.startsWith('## ')) {
-    return null;
-  }
-  const headingTitle = heading.replace(/^##\s+/, '').trim();
-
-  let tableStart = -1;
-  for (let i = 1; i < lines.length; i += 1) {
-    if (lines[i].trim().startsWith('| Property')) {
-      tableStart = i;
-      break;
-    }
-  }
-
-  const bodyLines = tableStart === -1 ? lines.slice(1) : lines.slice(1, tableStart);
+function parseSection({ title: headingTitle, lines }, headingIds) {
+  const tableStart = lines.findIndex((line) => line.trim().startsWith('| Property'));
+  const bodyLines = tableStart === -1 ? lines : lines.slice(0, tableStart);
   const meta = tableStart === -1 ? {} : parseMarkdownTable(lines.slice(tableStart));
-  const title = (meta.title || headingTitle).trim();
+  const title = meta.title || headingTitle;
   const id = (meta.id || slugify(title)).trim();
-  if (!title) {
-    return null;
-  }
+  headingIds.add(id);
   return {
     id,
     title,
-    html: bodyToHtml(bodyLines.join('\n')),
+    html: bodyToHtml(bodyLines, headingIds),
   };
 }
 
-export function parseUserGuideMarkdown(markdown) {
-  const text = String(markdown || '').replace(/^\uFEFF/, '');
-  const lines = text.split('\n').map((line) => line.replace(/\r$/, ''));
+function getSectionBlocks(lines) {
+  const blocks = [];
+  let current;
+  let openMarker;
 
-  let start = 0;
-  while (start < lines.length && !lines[start].trim().startsWith('# ')) {
-    start += 1;
-  }
-  if (start >= lines.length) {
-    return { pageTitle: '', sections: [] };
+  lines.forEach((line) => {
+    const fence = readFence(line);
+    if (openMarker) {
+      if (closesFence(fence, openMarker)) {
+        openMarker = null;
+      }
+    } else if (fence) {
+      openMarker = fence.marker;
+    } else {
+      const heading = line.match(SECTION_HEADING);
+      if (heading) {
+        current = { title: heading[1].trim(), lines: [] };
+        blocks.push(current);
+        return;
+      }
+    }
+
+    if (current) {
+      current.lines.push(line);
+    }
+  });
+
+  return blocks;
+}
+
+function parseTopics(lines, headingIds) {
+  const topics = [];
+  const parents = [];
+
+  lines.forEach((line) => {
+    const match = line.match(TOPIC_LINK);
+    if (!match) {
+      return;
+    }
+
+    const indent = leadingIndent(line);
+    while (parents.length && parents[parents.length - 1].indent >= indent) {
+      parents.pop();
+    }
+    const [, title, id] = match;
+    if (headingIds.has(id)) {
+      const topic = { id, title, children: [] };
+      const siblings = parents.length ? parents[parents.length - 1].topic.children : topics;
+      siblings.push(topic);
+      parents.push({ indent, topic });
+    }
+  });
+
+  return topics;
+}
+
+export function parseUserGuideMarkdown(markdown) {
+  const lines = String(markdown || '')
+    .replace(/^\uFEFF/, '')
+    .split('\n')
+    .map((line) => line.replace(/\r$/, ''));
+  const start = lines.findIndex((line) => line.trim().startsWith('# '));
+  if (start === -1) {
+    return EMPTY_GUIDE;
   }
 
   const pageTitle = lines[start].trim().replace(/^#\s+/, '').trim();
-  const rest = lines.slice(start + 1).join('\n');
-  const sections = rest
-    .split(/\n(?=## )/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map(parseSection)
-    .filter(Boolean);
+  const blocks = getSectionBlocks(lines.slice(start + 1));
+  const introduction = blocks.findIndex(({ title }) => title === CONTENT_START);
+  const tableOfContents = blocks.find(({ title }) => title === 'Table of Contents');
+  const headingIds = new Set();
+  const sections = blocks.slice(Math.max(introduction, 0))
+    .filter(({ title }) => !SKIP_SECTIONS.has(title))
+    .map((block) => parseSection(block, headingIds));
+  const topics = tableOfContents
+    ? parseTopics(tableOfContents.lines, headingIds)
+    : sections.map(({ id, title }) => ({ id, title, children: [] }));
 
-  return { pageTitle, sections };
+  return { pageTitle, sections, topics };
 }
 
 export async function fetchUserGuideData() {
