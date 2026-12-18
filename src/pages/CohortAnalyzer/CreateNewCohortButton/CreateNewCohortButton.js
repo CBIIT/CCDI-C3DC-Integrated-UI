@@ -43,7 +43,7 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "5px",
         opacity: "0px",
         border: "1.25px solid #73C7BE",
-        background: "#556469",
+        background: "#375C67",
         color: 'white',
         fontFamily: "Poppins",
         fontSize: "12px",

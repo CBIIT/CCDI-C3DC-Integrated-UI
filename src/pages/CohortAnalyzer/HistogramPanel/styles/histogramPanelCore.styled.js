@@ -44,11 +44,11 @@ export const HistogramContainer = styled.div`
   margin-left: 0px;
   min-height: 0;
   height: auto;
-  margin-top: 16px;
+  margin-top: 20px;
   overflow-x: hidden;
   @media (max-width: 1900px) {
     max-width: 100%;
-    margin: 16px 0 0;
+    margin: 20px 0 0;
   }
 `;
 
@@ -194,7 +194,7 @@ export const CenterContainer = styled.div`
   /* flex-start so vertical resize of one card does not stretch siblings in the row */
   align-items: flex-start;
   align-content: flex-start;
-  gap: 14px;
+  gap: 15px;
   @media (min-width: 1900px) {
     justify-content: flex-start;
     align-items: flex-start;
@@ -203,7 +203,7 @@ export const CenterContainer = styled.div`
 
 export const ChartWrapper = styled.div`
   position: relative;
-  width: calc((100% - 28px) / 3);
+  width: calc((100% - 30px) / 3);
   min-width: clamp(${HISTOGRAM_CARD_MIN_WIDTH}px, 17vw, 100%);
   /* Content-based floor — avoid vh mins that leave slack under the plot on tall screens. */
   min-height: ${HISTOGRAM_PLOT_MIN_HEIGHT + HISTOGRAM_CARD_CHROME_HEIGHT}px;
@@ -348,7 +348,7 @@ export const RadioLabel = styled.label`
   color: #5C5C5C;
   cursor: pointer;
   margin-top: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 40px;
   white-space: normal;
   margin-left: -4px;
 

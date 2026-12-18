@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { KeyboardArrowDownOutlined } from '@material-ui/icons';
 import {
   buildRawCohortChartTabularRows,
   formatRowsAsTsv,
@@ -99,9 +100,11 @@ export function CohortAnalyzerDownloadAllDropdown({
           DOWNLOAD ALL
           
         </span>
-        <span className={classes.downloadAllChevron} aria-hidden>
-          {open ? '▲' : '▼'}
-        </span>
+        <KeyboardArrowDownOutlined
+          className={classes.downloadAllChevron}
+          style={open ? { transform: 'rotate(180deg)' } : undefined}
+          aria-hidden
+        />
       </button>
       {open && !disabled ? (
         <ul className={classes.downloadAllMenu} role="menu" aria-label="Download format">

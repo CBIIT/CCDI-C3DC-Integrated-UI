@@ -26,7 +26,7 @@ export const cohortAnalyzerLayoutStyles = (theme) => ({
       backgroundColor: '#003F74',
     },
     '&::-webkit-scrollbar-track': {
-      background: '#4E8191',
+      background: '#003F74',
     },
   },
   cohortSelectionChild: {
@@ -155,8 +155,8 @@ export const cohortAnalyzerLayoutStyles = (theme) => ({
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
     width: '100%',
-    paddingBottom: 16,
-    paddingTop: 16,
+    paddingBottom: 20,
+    paddingTop: 12,
     paddingRight: 15,
     [theme.breakpoints.down('lg')]: {
       width: '100%',
