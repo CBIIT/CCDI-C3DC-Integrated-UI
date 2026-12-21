@@ -27,7 +27,12 @@ const UserGuidePageController = () => {
 
   if (guide && guide.sections && guide.sections.length > 0) {
     return (
-      <UserGuidePageView pageTitle={guide.pageTitle} sections={guide.sections} topics={guide.topics} />
+      <UserGuidePageView
+        pageTitle={guide.pageTitle}
+        sections={guide.sections}
+        topics={guide.topics}
+        updatedDate={guide.updatedDate}
+      />
     );
   }
   return <div />;
