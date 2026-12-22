@@ -35,7 +35,12 @@ const UserGuidePageController = () => {
       />
     );
   }
-  return <div />;
+  return guide ? (
+    <div role="alert">
+      The User Guide could not be loaded.{' '}
+      <a href="/user-guide-pdf">View the PDF version</a>.
+    </div>
+  ) : <div />;
 };
 
 export default UserGuidePageController;
