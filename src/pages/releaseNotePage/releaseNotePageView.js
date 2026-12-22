@@ -392,7 +392,7 @@ const SiteUpdateCard = styled.div`
         font-weight: 500;
         line-height: 28px;
         letter-spacing: 0.4px;
-        margin-bottom: 5px;
+        margin: 0 0 5px;
         overflow-wrap: anywhere;
     }
 
@@ -500,12 +500,12 @@ const SiteUpdateCardDescription = styled.div`
       margin: 0 0 12px;
     }
 
-    h1, h2 {
+    h2, h3 {
       font-family: Poppins, sans-serif;
       font-style: normal;
     }
 
-    h1 {
+    h2 {
       color: #05555C;
       font-size: 20px;
       font-weight: 400;
@@ -515,23 +515,28 @@ const SiteUpdateCardDescription = styled.div`
       border-top: 1px solid #D9D9D9;
     }
 
-    h1:first-child {
+    h2:first-child {
       margin-top: 0;
       padding-top: 0;
       border-top: 0;
     }
 
-    h2 {
+    h3 {
       color: #494949;
       font-size: 18px;
       font-weight: 600;
       line-height: 26px;
-      margin: 12px 0 8px 26px;
+      margin: 12px 0 8px;
+    }
+
+    h3,
+    .releaseSubsection > p {
+      margin-inline-start: 26px;
     }
 
     ul {
       margin: 0 0 12px;
-      padding-left: 47px;
+      padding-inline-start: 60px;
     }
 
     li {
@@ -541,24 +546,35 @@ const SiteUpdateCardDescription = styled.div`
     }
 
     li.releaseListGroup {
-      list-style: none;
-      margin: 12px 0 0 -21px;
+      // list-style: none;
+      margin: 12px 0 0;
+      // color: #494949;
+      // font-family: Poppins, sans-serif;
+      // font-weight: 600;
+    }
+
+    ul ul > li.releaseListGroup {
+      list-style-type: disc;
+    }
+    
+    strong {
       color: #494949;
-      font-family: Poppins, sans-serif;
-      font-weight: 600;
     }
 
     .releaseListGroup > ul {
       margin: 8px 0 12px;
-      padding-left: 21px;
+      padding-inline-start: 27px;
       color: #000000;
       list-style-type: disc;
     }
 
     @media (max-width: 767px) {
       padding-left: 0;
-      ul { padding-left: 28px; }
-      h2 { margin-left: 7px; }
+
+      h3,
+      .releaseSubsection > p {
+        margin-inline-start: 7px;
+      }
     }
 `;
 
@@ -806,7 +822,7 @@ const ReleaseNotesPageView = ( {releaseNotesList} ) => {
                       <SiteUpdateCard>
                           <div className='cardHeaderContainer'>
                               <div>
-                                  <div className="cardTitleContainer" id={`${releaseNotesList[selectedIdx].id}_title`} title={releaseNotesList[selectedIdx].version}>{releaseNotesList[selectedIdx].title}</div>
+                                  <h1 className="cardTitleContainer" id={`${releaseNotesList[selectedIdx].id}_title`} title={releaseNotesList[selectedIdx].version}>{releaseNotesList[selectedIdx].title}</h1>
                                   <div className="cardDateContainer" id={`${releaseNotesList[selectedIdx].id}_date`}>{releaseNotesList[selectedIdx].date}</div>
                                   <div id={`${releaseNotesList[selectedIdx].id}_version`} style={{display: 'none'}}>{releaseNotesList[selectedIdx].version}</div>
                               </div>
