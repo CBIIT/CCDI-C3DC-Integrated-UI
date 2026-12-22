@@ -400,12 +400,9 @@ export const KmChartWrapperBesideVenn = styled(KmChartWrapper)`
 
 export const RiskTableWrapperBesideVenn = styled(RiskTableWrapper)`
   padding-left: 8px;
-  padding-right: 8px;
+  padding-right: 15px;
   margin-top: 0;
   overflow: hidden;
-  @media (min-width: 1520px) {
-    padding-right: 8.28%;
-  }
 `;
 
 export const SurvivalAnalysisModalContainer = styled.div`
