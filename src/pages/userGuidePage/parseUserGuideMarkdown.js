@@ -28,6 +28,14 @@ function escapeHtml(str) {
 }
 
 function linkHtml(label, href) {
+  try {
+    const { protocol } = new URL(href, 'https://guide.invalid/');
+    if (!['http:', 'https:', 'mailto:'].includes(protocol)) {
+      return formatInline(label);
+    }
+  } catch {
+    return formatInline(label);
+  }
   const attrs = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `<a href="${escapeHtml(href)}"${attrs}>${formatInline(label)}</a>`;
 }
