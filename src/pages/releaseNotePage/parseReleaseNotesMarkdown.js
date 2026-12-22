@@ -95,6 +95,7 @@ function releaseNotesBodyToHtml(markdown) {
   const parts = [];
   let listItems = [];
   let listStack = [];
+  let subsectionOpen = false;
 
   const renderList = (items) => `<ul>${items.map((item) => (
     item.children.length
@@ -108,6 +109,13 @@ function releaseNotesBodyToHtml(markdown) {
     }
     listItems = [];
     listStack = [];
+  };
+
+  const closeSubsection = () => {
+    if (subsectionOpen) {
+      parts.push('</div>');
+      subsectionOpen = false;
+    }
   };
 
   lines.forEach((rawLine) => {
@@ -136,9 +144,13 @@ function releaseNotesBodyToHtml(markdown) {
     }
     flushList();
     if (trimmed.startsWith('### ')) {
-      parts.push(`<h1>${formatInline(trimmed.slice(4))}</h1>`);
+      closeSubsection();
+      parts.push(`<h2>${formatInline(trimmed.slice(4))}</h2>`);
     } else if (trimmed.startsWith('#### ')) {
-      parts.push(`<h2>${formatInline(trimmed.slice(5))}</h2>`);
+      closeSubsection();
+      parts.push(`<h3>${formatInline(trimmed.slice(5))}</h3>`);
+      parts.push('<div class="releaseSubsection">');
+      subsectionOpen = true;
     } else if (trimmed.startsWith('*') && trimmed.endsWith('*') && !trimmed.startsWith('**')) {
       parts.push(`<p><i>${formatInline(trimmed.slice(1, -1))}</i></p>`);
     } else {
@@ -147,6 +159,7 @@ function releaseNotesBodyToHtml(markdown) {
   });
 
   flushList();
+  closeSubsection();
   return parts.join('');
 }
 

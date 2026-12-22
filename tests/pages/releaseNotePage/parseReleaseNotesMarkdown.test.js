@@ -52,26 +52,47 @@ describe('release card content', () => {
 
 #### New Datasets
 
+New datasets are listed below.
+
 - Parent group:
   - First child with [study](https://example.org/study)
 
   - Second child
 - Another dataset
 
+Additional dataset information.
+
+#### Updated Datasets
+
+Updates to existing datasets.
+
 ### Application Updates
 
-Application details.`));
+Application details.
+
+#### Explore Page
+
+Explore Page details.`));
     const content = document.createElement('div');
     content.innerHTML = releaseNotesList[0].fullText;
 
-    expect([...content.querySelectorAll('h1')].map((heading) => heading.textContent)).toEqual([
+    expect([...content.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual([
       'Data Updates', 'Application Updates',
     ]);
     expect(content.firstElementChild.textContent).toBe('Introduction.');
-    expect(content.querySelector('h2').textContent).toBe('New Datasets');
+    expect([...content.querySelectorAll('h3')].map((heading) => heading.textContent)).toEqual([
+      'New Datasets', 'Updated Datasets', 'Explore Page',
+    ]);
+    const subsections = [...content.querySelectorAll('h3 + .releaseSubsection')];
+    expect(subsections.map((subsection) => [...subsection.querySelectorAll('p')].map((p) => p.textContent))).toEqual([
+      ['New datasets are listed below.', 'Additional dataset information.'],
+      ['Updates to existing datasets.'],
+      ['Explore Page details.'],
+    ]);
+    expect(content.querySelector('h2 + p').textContent).toBe('Application details.');
     expect(content.querySelectorAll('ul ul > li')).toHaveLength(2);
     expect(content.querySelector('ul').lastElementChild.textContent).toBe('Another dataset');
     expect(content.querySelector('ul ul a').getAttribute('href')).toBe('https://example.org/study');
-    expect(content.querySelector('h1').getAttribute('style')).toBeNull();
+    expect(content.querySelector('h2').getAttribute('style')).toBeNull();
   });
 });
