@@ -105,6 +105,30 @@ describe('parseUserGuideMarkdown', () => {
     expect(customizable.innerHTML).not.toContain('finding-participants');
   });
 
+  it('preserves the starting number of ordered lists', () => {
+    const guide = parseUserGuideMarkdown([
+      '# User Guide',
+      '## Introduction and Overview',
+      '1. Start downloading files.',
+      '2. Pause downloading files.',
+      'A standalone note.',
+      '3. Resume downloading files.',
+      '4. Finish downloading files.',
+      '   - Nested bullet',
+      '     5. Nested step',
+      '     6. Another nested step',
+      'Another standalone note.',
+      '0. An initial step.',
+    ].join('\n'));
+    const content = document.createElement('div');
+    content.innerHTML = guide.sections[0].html;
+
+    const lists = content.querySelectorAll('ol');
+    expect(Array.from(lists, (list) => list.getAttribute('start'))).toEqual([null, '3', '5', '0']);
+    expect(lists[1].children).toHaveLength(2);
+    expect(content.querySelector('ul').hasAttribute('start')).toBe(false);
+  });
+
   it('hides the Updated line when Version History has no valid date', () => {
     const guide = parseUserGuideMarkdown([
       '# User Guide',

@@ -109,13 +109,14 @@ function renderItems(items) {
     return '';
   }
   const tag = items[0].type;
+  const start = tag === 'ol' && items[0].start !== '1' ? ` start="${items[0].start}"` : '';
   const body = items.map((item) => {
     const inner = item.blocks.map((block) => (
       block.kind === 'list' ? renderItems(block.items) : block.html
     )).join('');
     return `<li>${item.text}${inner}</li>`;
   }).join('');
-  return `<${tag}>${body}</${tag}>`;
+  return `<${tag}${start}>${body}</${tag}>`;
 }
 
 function flushList(state) {
@@ -155,6 +156,7 @@ function addListItem(state, match) {
   const marker = match[2];
   const item = {
     type: marker === '-' || marker === '*' ? 'ul' : 'ol',
+    start: marker.slice(0, -1),
     text: formatInline(match[3]),
     blocks: [],
   };
