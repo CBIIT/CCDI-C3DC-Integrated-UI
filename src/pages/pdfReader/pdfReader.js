@@ -17,7 +17,7 @@ const iframeStyle = {
 
 const titles = {
     "release-notes-pdf": "C3DC Release Notes PDF",
-    "user-guide": "C3DC User Guide PDF",
+    "user-guide-pdf": "C3DC User Guide PDF",
 };
 
 export default function PdfReader() {

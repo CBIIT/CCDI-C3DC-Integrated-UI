@@ -115,5 +115,5 @@ export const aboutData = {
 
 export const pdfList = {
   "release-notes-pdf": latestRelease,
-  "user-guide": userGuide
+  "user-guide-pdf": userGuide
 }

@@ -9,7 +9,7 @@ const linkButtonView = (props) => {
         <Button
             component="a"
             className={`link ${classes.link} ${classes.linkBtn}`}
-            href="/user-guide.pdf"
+            href="/user-guide"
             target="_blank"
             rel="noopener noreferrer"
         >

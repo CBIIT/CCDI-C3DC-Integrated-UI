@@ -98,7 +98,7 @@ export const navbarSublists = {
     },
     {
       name: 'User Guide',
-      link: '/user-guide.pdf',
+      link: '/user-guide',
       className: 'navMobileSubItem',
       externalLink: true,
     },

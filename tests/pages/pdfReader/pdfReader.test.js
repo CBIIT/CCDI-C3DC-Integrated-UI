@@ -25,11 +25,11 @@ describe('PdfReader', () => {
       expect(frame).toHaveAttribute('src', pdfList['release-notes-pdf']);
     });
 
-    it('should embed the user guide PDF for /user-guide', () => {
-      renderAt('/user-guide');
+    it('should embed the user guide PDF for /user-guide-pdf', () => {
+      renderAt('/user-guide-pdf');
 
       const frame = screen.getByTitle('C3DC User Guide PDF');
-      expect(frame).toHaveAttribute('src', pdfList['user-guide']);
+      expect(frame).toHaveAttribute('src', pdfList['user-guide-pdf']);
     });
 
     it('should embed the release notes PDF when the path has a trailing slash', () => {
