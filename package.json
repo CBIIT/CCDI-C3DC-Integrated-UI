@@ -14,7 +14,7 @@
     "@bento-core/local-find": "1.0.1-ccdiintegrated.7",
     "@bento-core/paginated-table": "^1.0.1-ccdiintegrated.12",
     "@bento-core/query-bar": "1.0.1-ccdiintegrated.10",
-    "@bento-core/risk-table": "1.0.1-ccdiintegrated.1",
+    "@bento-core/risk-table": "1.0.1-ccdiintegrated.2",
     "@bento-core/stats-bar": "1.0.1-ccdiintegrated.1",
     "@bento-core/tab": "1.0.1-ccdiintegrated.1",
     "@bento-core/table": "^1.0.1-ccdiintegrated.11",
