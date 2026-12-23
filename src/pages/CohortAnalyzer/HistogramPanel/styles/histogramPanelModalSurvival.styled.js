@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { IconButton } from '@material-ui/core';
 import {
   HISTOGRAM_EXPANDED_AXIS_FONT_SIZE,
   HISTOGRAM_EXPANDED_AXIS_FONT_FAMILY,
@@ -67,24 +68,13 @@ const MODAL_HEADER_ICON_CONTROL_PX = 38;
 export const MODAL_HEADER_TAB_INSET_PX = 44;
 export const MODAL_HEADER_TAB_INSET_RIGHT_PX = 44;
 
-export const CloseButton = styled.button`
-  background: none;
-  border: none;
-  font-size: 44px;
-  line-height: 1;
-  padding: 0;
-  width: ${MODAL_HEADER_ICON_CONTROL_PX}px;
-  height: ${MODAL_HEADER_ICON_CONTROL_PX}px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #666;
-  flex-shrink: 0;
-  margin: 0;
-  box-sizing: border-box;
-  &:hover {
-    color: #333;
+export const CloseButton = styled(IconButton)`
+  && {
+    width: ${MODAL_HEADER_ICON_CONTROL_PX}px;
+    height: ${MODAL_HEADER_ICON_CONTROL_PX}px;
+    padding: 0;
+    flex-shrink: 0;
+    transform: translate(20px, -2px);
   }
 `;
 
@@ -410,7 +400,7 @@ export const KmChartWrapperBesideVenn = styled(KmChartWrapper)`
 
 export const RiskTableWrapperBesideVenn = styled(RiskTableWrapper)`
   padding-left: 8px;
-  padding-right: 8px;
+  padding-right: 15px;
   margin-top: 0;
   overflow: hidden;
 `;

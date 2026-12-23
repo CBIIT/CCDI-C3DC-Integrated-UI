@@ -33,9 +33,9 @@ export const useStyle = makeStyles((theme) => ({
     leftSideAnalyzerChild: {
         flex: 1,
         minHeight: 0,
-        overflowY: 'scroll',
+        overflowY: 'auto',
         '&::-webkit-scrollbar': {
-            width: "6px"
+            width: "4px"
         },
         '&::-webkit-scrollbar-thumb': {
             width: "2px",

@@ -39,7 +39,7 @@ export const CA_VIEW_PCT = {
   vennOuterWidth: 30,
   /** Legacy catalog value; default Venn outer height uses {@link defaultVennOuterHeightPx}. */
   vennOuterHeight: 40,
-  histogramPlotHeight: 22,
+  histogramPlotHeight: 25,
   histogramDropSlotWidth: 17,
   vennModalSlotWidth: 48,
   vennModalSlotHeight: 48,

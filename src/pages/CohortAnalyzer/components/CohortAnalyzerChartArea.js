@@ -43,7 +43,16 @@ function AddChartToolbarButton({
             title={tooltipText || undefined}
         >
             <span className={classes.addChartButtonLabel}>ADD CHART</span>
-            <span aria-hidden className={classes.addChartButtonIcon}>+</span>
+            <svg
+                aria-hidden="true"
+                className={classes.addChartButtonIcon}
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+            >
+                <path d="M0 6H12M6 0V12" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
         </button>
     );
     const inner = tooltipText ? (

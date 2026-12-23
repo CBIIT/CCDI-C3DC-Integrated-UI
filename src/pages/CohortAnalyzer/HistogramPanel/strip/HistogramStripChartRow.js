@@ -143,7 +143,7 @@ export function HistogramStripChartRow({
   const actionIconPx = Math.round(CHART_HEADER_ACTION_ICON_PX * iconScale);
   const chartTypeIconPx = Math.round(CHART_HEADER_CHART_TYPE_ICON_PX * iconScale);
   const chartWrapperStyle = {
-    height: outerCardHeight,
+    // height: outerCardHeight,
     minHeight: outerCardHeight,
     flexShrink: 0,
     alignSelf: 'flex-start',
