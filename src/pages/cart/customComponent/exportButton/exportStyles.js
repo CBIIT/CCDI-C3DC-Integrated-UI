@@ -7,7 +7,6 @@ export const exportStyles = (props) =>({
         width: '190px',
         height: '41px',
         padding: '2px 24px 2px 14px',
-        marginRight: '25px',
         borderBottomLeftRadius: '0px',
         boxShadow: 'none',
         '&:hover': {
@@ -24,7 +23,6 @@ export const exportStyles = (props) =>({
         height: '41px',
         textWrap: 'nowrap',
         padding: '2px 24px 2px 14px',
-        marginRight: '25px',
         '&:hover': {
           backgroundColor: '#104663',
           boxShadow: 'none',
