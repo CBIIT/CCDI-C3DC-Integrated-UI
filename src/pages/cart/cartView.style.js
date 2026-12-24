@@ -12,10 +12,10 @@ export default () => ({
     borderRadius: '35px',
     marginLeft: '3%',
     marginRight: '3%',
-    paddingBottom: '82px',
+    paddingBottom: '60px',
     background: 'white',
-    paddingRight: '3%',
-    paddingLeft: '3%',
+    paddingRight: '43px',
+    paddingLeft: '43px',
   },
   textContainer: {
     position: 'absolute',

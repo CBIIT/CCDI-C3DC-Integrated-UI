@@ -4,7 +4,7 @@ export const customTheme = {
       paddingTop: '5px',
       '&.container_outer_layout': {
         maxWidth: '100%',
-        height: '75px',
+        height: '70px',
         paddingLeft: '0px',
         borderBottom: '#98ADC4 1px solid',
         display: 'flex',

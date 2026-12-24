@@ -68,7 +68,7 @@ export const tblHeader = {
       },
       '&.del_all_row_text': {
         float: 'left',
-        fontSize: '11pt',
+        fontSize: '17px',
         textAlign: 'center',
         fontWeight: 'bold',
         fontFamily: 'Lato Regular, Raleway, sans-serif',
@@ -88,28 +88,50 @@ export const tblPgn = {
     },
     toolbar: {
       minHeight: '45px',
+      alignItems: 'center',
     },
     caption: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      margin: 0,
       textTransform: 'none',
-      fontFamily: 'Poppins',
+      fontFamily: 'Open Sans',
       fontSize: '12px',
       fontStyle: 'normal',
-      fontWeight: '600',
+      fontWeight: 400,
+      lineHeight: '14px',
       '&:first-of-type': {
         fontSize: 0,
         '&:before': {
           content: '"ROWS PER PAGE:"',
+          display: 'inline-flex',
+          alignItems: 'center',
+          fontFamily: 'Open Sans',
           fontSize: '12px',
           fontStyle: 'normal',
-          fontWeight: '600',
+          fontWeight: 400,
+          lineHeight: '14px',
         },
       },
     },
+    selectRoot: {
+      display: 'inline-flex',
+      alignItems: 'center',
+    },
     select: {
-      fontFamily: 'Poppins',
+      display: 'flex',
+      alignItems: 'center',
+      fontFamily: 'Open Sans',
       fontSize: '12px',
       fontStyle: 'normal',
-      fontWeight: '600',
+      fontWeight: 400,
+      lineHeight: '14px',
+      paddingTop: '6px',
+      paddingBottom: '6px',
+    },
+    actions: {
+      display: 'inline-flex',
+      alignItems: 'center',
     },
   },
   MuiSelect: {
@@ -123,10 +145,12 @@ export const tblPgn = {
       }
     },
     icon: {
-      padding: '2px 0 0 3px',
+      top: 'calc(50% - 12px)',
+      padding: '0 0 0 3px',
     },
     iconOpen: {
-      padding: '2px 0 0 3px',
+      top: 'calc(50% - 12px)',
+      padding: '0 0 0 3px',
     },
   },
   MuiMenu: {
