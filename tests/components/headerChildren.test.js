@@ -87,6 +87,18 @@ describe.each(logoVariants)('%s logo', (name, Component) => {
   });
 });
 
+describe('desktop logo', () => {
+  it('should offset the portal logo by 20px', () => {
+    render(
+      <MemoryRouter>
+        <LogoDesktop />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'logoPortal' })).toHaveStyle({ marginTop: '20px' });
+  });
+});
+
 describe('CartDesktop', () => {
   function renderCart(filesId) {
     const store = createStore(() => ({ cartReducer: { filesId } }));
